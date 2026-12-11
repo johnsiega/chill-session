@@ -17,7 +17,7 @@
 - Covers: unaltered, square, 4 px corners (8 px at `min-width: 1024px`), nothing drawn over them, each inside a link to `https://open.spotify.com/`, with the Spotify logo shown.
 - Names come from Spotify exactly as returned. Only the record label may truncate, with `…`.
 - Motion follows tempo only (default 100 BPM). Never align it to beats or playback position.
-- `prefers-reduced-motion` starts the room still; the mouse push stays on. A visible pause button.
+- The room always starts moving, even with `prefers-reduced-motion` set (John's call). A visible pause button.
 - Sprites: CC BY-SA 3.0 / GPL 3 with visible credit.
 - Colours: black, white and greys, except your skeleton, the creatures and the covers.
 - No new runtime dependency. Never read or commit `.env`. No OpenRouter spend.
@@ -956,65 +956,9 @@ In `demo.ts`, call `mountInventory(el, stage, model)` after the covers. In `room
 
 - [ ] **Step 4: Run green**, commit `feat: room inventory and artist card`.
 
-### Task 9: Pause, reduced motion and mouse push
+### Task 9: Pause button (done)
 
-**Files:** Create `tests/e2e/motion.spec.ts`. Modify `src/ui/demo.ts`.
-
-- [ ] **Step 1: Failing test**
-
-```ts
-import { test, expect, type Page } from '@playwright/test';
-import { stubNetwork } from './helpers';
-
-const frame = (page: Page) => page.locator('canvas').evaluate((c: HTMLCanvasElement) => c.toDataURL());
-const changes = async (page: Page) => { const a = await frame(page); await page.waitForTimeout(500); return a !== (await frame(page)); };
-
-test('the room moves, and the button pauses it', async ({ page }) => {
-  await stubNetwork(page);
-  await page.goto('/?room=demo');
-  await expect.poll(() => changes(page)).toBe(true);
-  await page.getByRole('button', { name: 'Pause motion' }).click();
-  expect(await changes(page)).toBe(false);
-  await page.getByRole('button', { name: 'Play motion' }).click();
-  expect(await changes(page)).toBe(true);
-});
-
-test('reduced motion starts still', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await stubNetwork(page);
-  await page.goto('/?room=demo');
-  await expect(page.getByRole('button', { name: 'Play motion' })).toBeVisible();
-  expect(await changes(page)).toBe(false);
-});
-```
-
-- [ ] **Step 2: Run red. Stop for John's OK.**
-- [ ] **Step 3: Implement.** In `demo.ts`, replace the lines from `let step = 0;` to the end of `mountDemo`:
-
-```ts
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let step = 0;
-let playing = bpm > 0 && !reduced;
-let pointer: Pointer = null;
-let timer = 0;
-const draw = () => paint(ctx, buildScene({ names: model.artists.map((a) => a.name), fans, track: model.nowPlaying?.trackName ?? null, covers: albums.length, step }), sheets, fans.length, playing ? step : null, pointer);
-const button = Object.assign(document.createElement('button'), { type: 'button', className: 'motion' });
-const run = () => {
-  clearInterval(timer);
-  if (playing) timer = window.setInterval(() => { step++; draw(); }, stepMs(bpm));
-  button.textContent = playing ? 'Pause motion' : 'Play motion';
-  draw();
-};
-button.addEventListener('click', () => { playing = !playing; run(); });
-if (bpm) el.prepend(button);
-canvas.addEventListener('mousemove', (e) => { pointer = { x: e.offsetX, y: e.offsetY }; draw(); });
-canvas.addEventListener('mouseleave', () => { pointer = null; draw(); });
-run();
-```
-
-Add `type Pointer` to the `render` import, and `.motion { display: block; margin: 0.5rem auto; }` to `room.css`.
-
-- [ ] **Step 4: Run green**, commit `feat: pause, reduced motion and mouse push`.
+Built on December 11. John's rule: the room always starts moving, even with `prefers-reduced-motion` set; "Pause motion" / "Play motion" stops and restarts it. Code in `src/ui/demo.ts`, tests in `tests/e2e/motion.spec.ts`.
 
 ### Task 10: Accessibility, console and hosts
 

@@ -36,7 +36,7 @@ Your skeleton uses the Liberated Pixel Cup layers. The creatures are from "littl
 - The mouse pushes nearby characters aside.
 - **Tempo bob:** your skeleton dances, the creatures hop in turns (one frame each), the record turns, lights and boombox blink at the track's tempo (ReccoBeats; missing means 100 BPM). Paused or nothing playing: everything rests.
 - It follows tempo only. **Never align motion to beats or playback position** (Spotify policy: no synchronising recordings with visuals; the loose bob is a known, accepted risk).
-- A visible pause button. `prefers-reduced-motion` starts the room still. The mouse push stays on, because it only moves under the user's own mouse (John's call, December 11).
+- A visible pause button. The room always starts moving, even with `prefers-reduced-motion` set (John's call, December 11); the button is the way to stop it.
 
 ## 4. Rules
 

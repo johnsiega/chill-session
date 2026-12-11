@@ -16,3 +16,25 @@ test('the mouse scatters the characters, and they settle when it leaves', async 
   await page.mouse.move(0, 0);
   expect(await title(page)).toBe(still);
 });
+
+const frame = (page: Page) => page.locator('canvas').evaluate((c: HTMLCanvasElement) => c.toDataURL());
+const changes = async (page: Page) => { const a = await frame(page); await page.waitForTimeout(500); return a !== (await frame(page)); };
+
+test('the room moves, and the button pauses it', async ({ page }) => {
+  await stubNetwork(page);
+  await page.goto('/?room=demo');
+  await expect.poll(() => changes(page)).toBe(true);
+  await page.getByRole('button', { name: 'Pause motion' }).click();
+  expect(await changes(page)).toBe(false);
+  await page.getByRole('button', { name: 'Play motion' }).click();
+  expect(await changes(page)).toBe(true);
+});
+
+test('the room starts moving even with reduced motion set, and can still be paused', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await stubNetwork(page);
+  await page.goto('/?room=demo');
+  await expect.poll(() => changes(page)).toBe(true);
+  await page.getByRole('button', { name: 'Pause motion' }).click();
+  expect(await changes(page)).toBe(false);
+});

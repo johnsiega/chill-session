@@ -41,7 +41,9 @@ export async function mountDemo(el: HTMLElement, model: RoomModel) {
   const bpm = bpmFor(model.nowPlaying);
   let step = 0;
   let pointer: Pointer = null;
-  const draw = () => paint(ctx, buildScene({ names: model.artists.map((a) => a.name), fans, track: model.nowPlaying?.trackName ?? null, covers: albums.length, step }), sheets, fans.length, bpm ? step : null, pointer);
+  let playing = bpm > 0; // starts moving even with reduced motion set (John's call); the button stops it
+  let timer = 0;
+  const draw = () => paint(ctx, buildScene({ names: model.artists.map((a) => a.name), fans, track: model.nowPlaying?.trackName ?? null, covers: albums.length, step }), sheets, fans.length, playing ? step : null, pointer);
   // On the stage, not the canvas, so the covers and creature click areas don't interrupt the scatter.
   stage.addEventListener('mousemove', (e) => {
     const r = canvas.getBoundingClientRect(), k = canvas.width / r.width;
@@ -49,6 +51,14 @@ export async function mountDemo(el: HTMLElement, model: RoomModel) {
     draw();
   });
   stage.addEventListener('mouseleave', () => { pointer = null; draw(); });
-  draw();
-  if (bpm) setInterval(() => { step++; draw(); }, stepMs(bpm));
+  const button = Object.assign(document.createElement('button'), { type: 'button', className: 'motion' });
+  const run = () => {
+    clearInterval(timer);
+    if (playing) timer = window.setInterval(() => { step++; draw(); }, stepMs(bpm));
+    button.textContent = playing ? 'Pause motion' : 'Play motion';
+    draw();
+  };
+  button.addEventListener('click', () => { playing = !playing; run(); });
+  if (bpm) el.prepend(button);
+  run();
 }

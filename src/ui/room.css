@@ -18,3 +18,4 @@ button:disabled { color: #aaa; border-color: #666; cursor: default; }
 .inventory { max-width: 60ch; margin: 0 auto; padding: 1rem; list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; justify-content: center; }
 .inventory a, .card a { color: #fff; }
 .card { max-width: min(40ch, 90vw); color: #fff; background: #000; border: 2px solid #fff; }
+.motion { display: block; margin: 0.5rem auto; }
