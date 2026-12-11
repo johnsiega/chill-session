@@ -146,7 +146,7 @@ No doodle failures. John picked npc-1-3, 2-1, 3-1, 4-1 and 5-2.
 
 ## Phase 1, Rowdy props first half (2026-12-11): v4, Seedream, $0.36 for 18 images
 
-The run stopped after 6 of 12 props because the OpenRouter key hit its $2.00 limit. John picked album-easel-2, turntable-2, couch-1, amp-stack-1, record-crate-1 and guitar-stand-1.
+The run stopped after 6 of 12 props because the OpenRouter key hit its $2.00 limit. Reconciled afterwards: OpenRouter shows $1.69 used, which is the bake-off ($0.83) plus production ($0.855) to the cent; the "$2.03" in the refusal was not real spend. John raised the key limit to $3.00. John picked album-easel-2, turntable-2, couch-1, amp-stack-1, record-crate-1 and guitar-stand-1.
 - **Transparency is unreliable.** `background: transparent` was ignored on 8 of 18 (solid grey) and only partly honoured on 4. From now on every approved asset goes through `cutout.py`, which lays the image on flat grey first; isnet-anime cut all six picks cleanly, including amp-stack-1's grey disc.
 - **Clutter.** Seedream turns a single prop into a scene (every guitar-stand try is a pile of amps, a jacket and sneakers). The 6 remaining prop subjects now add "Only this one object: no other items piled around it." before the nothing-floating sentence.
 - **Look-alike sneakers.** record-crate-1, record-crate-2 and couch-3 drew sneakers with a well-known brand's toe-cap shape. John first picked record-crate-1, then swapped to record-crate-3 to avoid them.
