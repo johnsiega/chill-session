@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test';
 import { stubNetwork } from './helpers';
 
-for (const [width, radius] of [[1280, '8px'], [800, '4px']] as const) {
-  test(`covers are unaltered and attributed at ${width}px wide`, async ({ page }) => {
+for (const [width, radius] of [[1280, 8], [800, 4], [390, 4]] as const) {
+  test(`covers are unaltered and attributed, with the right visible corners, at ${width}px wide`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await stubNetwork(page);
     await page.goto('/?room=demo');
@@ -13,7 +13,7 @@ for (const [width, radius] of [[1280, '8px'], [800, '4px']] as const) {
       await img.scrollIntoViewIfNeeded();
       const style = await img.evaluate((e) => {
         const s = getComputedStyle(e), r = e.getBoundingClientRect();
-        return { transform: s.transform, filter: s.filter, opacity: s.opacity, radius: s.borderTopLeftRadius, square: Math.abs(r.width - r.height) < 0.5, onTop: document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === e };
+        return { transform: s.transform, filter: s.filter, opacity: s.opacity, radius: Math.round(parseFloat(s.borderTopLeftRadius) * (r.width / (e as HTMLElement).offsetWidth)), square: Math.abs(r.width - r.height) < 0.5, onTop: document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === e };
       });
       expect(style).toEqual({ transform: 'none', filter: 'none', opacity: '1', radius, square: true, onTop: true });
     }

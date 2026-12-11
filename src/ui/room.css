@@ -10,8 +10,8 @@ button:disabled { color: #aaa; border-color: #666; cursor: default; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .stage { position: relative; width: 1120px; height: 980px; transform-origin: top left; }
 .cover { position: absolute; width: 104px; height: 98px; display: grid; place-items: center; }
-.cover img { width: 98px; height: 98px; border-radius: 4px; }
-@media (min-width: 1024px) { .cover img { border-radius: 8px; } }
+.cover img { width: 98px; height: 98px; border-radius: calc(4px / var(--s, 1)); }
+@media (min-width: 1024px) { .cover img { border-radius: calc(8px / var(--s, 1)); } }
 .logo { padding: 1rem 0 0; }
 .credit { max-width: 70ch; padding: 1rem; color: #999; }
 .fan { position: absolute; width: 100px; height: 110px; padding: 0; background: transparent; border: 0; cursor: pointer; }

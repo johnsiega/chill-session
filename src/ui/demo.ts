@@ -21,6 +21,7 @@ export async function mountDemo(el: HTMLElement, model: RoomModel) {
   new ResizeObserver(() => {
     const s = Math.min(1, el.clientWidth / 1120);
     stage.style.transform = `scale(${s})`;
+    stage.style.setProperty('--s', String(s)); // lets the cover corners stay 4/8 px on screen
     Object.assign(fit.style, { width: `${1120 * s}px`, height: `${980 * s}px`, overflow: 'hidden' });
   }).observe(el);
   canvas.setAttribute('aria-label', `A room drawn in text. You are a dancing skeleton, joined by ${fans.map((f, i) => `a ${CREATURES[i]} (${f} fan)`).join(', ')}.`);
