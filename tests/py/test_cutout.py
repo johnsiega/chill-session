@@ -74,6 +74,45 @@ def test_rejects_images_of_different_sizes():
     raise AssertionError("expected ValueError for mismatched sizes")
 
 
+def run_cutout_with_fake_model(img):
+    """Runs cutout() on `img` with a stand-in for rembg; returns the image the model was given."""
+    import tempfile
+    import types
+
+    from cutout import cutout
+
+    seen = []
+    fake = types.ModuleType("rembg")
+    fake.new_session = lambda name: name
+    fake.remove = lambda im, session: (seen.append(im.copy()), im.convert("RGBA"))[1]
+    real = sys.modules.get("rembg")
+    sys.modules["rembg"] = fake
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            img.save(f"{d}/in.png")
+            cutout(f"{d}/in.png", f"{d}/out.png")
+    finally:
+        if real is None:
+            sys.modules.pop("rembg")
+        else:
+            sys.modules["rembg"] = real
+    return seen[0]
+
+
+def test_cutout_lays_a_transparent_image_on_flat_grey_before_cutting():
+    # Seedream sometimes returns props already transparent; rembg must still see a flat background.
+    img = Image.new("RGBA", (3, 1), (0, 0, 0, 0))
+    img.putpixel((1, 0), (*PURPLE, 255))
+    img.putpixel((2, 0), (255, 255, 255, 0))  # transparent but white underneath
+    assert row(run_cutout_with_fake_model(img).convert("RGB")) == [BG, PURPLE, BG]
+
+
+def test_cutout_passes_an_opaque_image_to_the_model_unchanged():
+    img = Image.new("RGB", (2, 1), BG)
+    img.putpixel((1, 0), PURPLE)
+    assert row(run_cutout_with_fake_model(img).convert("RGB")) == [BG, PURPLE]
+
+
 if __name__ == "__main__":
     failed = 0
     tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_")]

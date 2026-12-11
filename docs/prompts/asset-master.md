@@ -143,3 +143,10 @@ No doodle failures. John picked npc-1-3, 2-1, 3-1, 4-1 and 5-2.
 
 - **Per-asset VIEW.** An asset in `assets.json` may carry its own `view`, which replaces the shared VIEW block. Only the cover holders use it: `album-easel` and `turntable` get "VIEW: straight-on front view, camera level with the object, its front face square to the viewer…". Covers are flat DOM images and must never sit on an angled board. Every other prop keeps the isometric 3/4 view.
 - **Nothing floating around props.** Seedream returns a transparent background, so loose doodles would ship inside the sprite. Every prop subject ends with "Nothing floating around it: no loose doodles, symbols or motion lines; stickers only on the object itself."
+
+## Phase 1, Rowdy props first half (2026-12-11): v4, Seedream, $0.36 for 18 images
+
+The run stopped after 6 of 12 props because the OpenRouter key hit its $2.00 limit. John picked album-easel-2, turntable-2, couch-1, amp-stack-1, record-crate-1 and guitar-stand-1.
+- **Transparency is unreliable.** `background: transparent` was ignored on 8 of 18 (solid grey) and only partly honoured on 4. From now on every approved asset goes through `cutout.py`, which lays the image on flat grey first; isnet-anime cut all six picks cleanly, including amp-stack-1's grey disc.
+- **Clutter.** Seedream turns a single prop into a scene (every guitar-stand try is a pile of amps, a jacket and sneakers). The 6 remaining prop subjects now add "Only this one object: no other items piled around it." before the nothing-floating sentence.
+- **Look-alike sneakers.** record-crate-1, record-crate-2 and couch-3 drew sneakers with a well-known brand's toe-cap shape. John picked record-crate-1, so whether to keep it is a question for Gate 1.

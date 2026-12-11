@@ -1,4 +1,4 @@
-"""Cut a character out of its flat grey background.
+"""Cut an asset out of its background (flat grey, or transparent that the model only partly honoured).
 
 Usage: python scripts/cutout.py <in.png> <out.png>
 
@@ -11,6 +11,7 @@ from PIL import Image
 
 MODEL = "isnet-anime"  # Apache-2.0; beat u2net on the canonical mascot (white gloves stay solid)
 CLEAR_BELOW = 250  # alpha 250-254 is real grey shading (gloves, skull clip); the leftover smear sits around 50-75
+GREY = (167, 167, 168)  # FLUX's flat background; transparent inputs (Seedream props) are laid on it so rembg sees the same
 
 
 def clean(cut: Image.Image, src: Image.Image, tol: int = 12) -> Image.Image:
@@ -33,7 +34,8 @@ def clean(cut: Image.Image, src: Image.Image, tol: int = 12) -> Image.Image:
 def cutout(in_path: str, out_path: str) -> None:
     from rembg import new_session, remove  # imported here so clean() stays testable without the model
 
-    src = Image.open(in_path).convert("RGB")
+    img = Image.open(in_path).convert("RGBA")
+    src = Image.alpha_composite(Image.new("RGBA", img.size, (*GREY, 255)), img).convert("RGB")
     clean(remove(src, session=new_session(MODEL)), src).save(out_path)
 
 

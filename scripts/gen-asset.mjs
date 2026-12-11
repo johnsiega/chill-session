@@ -1,9 +1,9 @@
 // Production asset generation into art/ with one manifest record per image.
 // Usage: node scripts/gen-asset.mjs --kit=rowdy --ids=npc-1,npc-2 --tries=3 --dry-run   (prints count and estimate, reads no key)
 //        node scripts/gen-asset.mjs --kit=rowdy --ids=npc-1 --tries=3                   (spends credit: needs OPENROUTER_API_KEY in .env)
-//        node scripts/gen-asset.mjs --approve=art/out/rowdy/npc-1-2.png --id=npc-1       (cut out or copy into art/kits/<kit>/)
+//        node scripts/gen-asset.mjs --approve=art/out/rowdy/npc-1-2.png --id=npc-1       (cut out into art/kits/<kit>/)
 // Leave out --ids to run the whole kit.
-import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { modelFor, buildPrompt, estimate, addRecord, approve } from './lib/assets.mjs';
 
@@ -33,8 +33,7 @@ if (opts.approve) {
   if (!kitAssets.some((a) => a.id === opts.id)) fail(`unknown asset "${opts.id}" in kit ${rec.kit}`);
   const shipped = `art/kits/${rec.kit}/${opts.id}.png`;
   if (m.some((r) => r.file === shipped)) fail(`${shipped} is already approved; remove it from the manifest first to swap it`);
-  if (rec.kind === 'prop') copyFileSync(opts.approve, shipped); // Seedream props already come transparent
-  else execFileSync('python', ['scripts/cutout.py', opts.approve, shipped], { stdio: 'inherit' }); // isnet-anime + grey cleanup
+  execFileSync('python', ['scripts/cutout.py', opts.approve, shipped], { stdio: 'inherit' }); // every kind: Seedream's transparency is unreliable
   saveManifest(approve(m, opts.approve, shipped));
   console.log(`approved ${opts.approve} -> ${shipped}`);
   process.exit(0);
@@ -80,7 +79,11 @@ run: for (const a of assets) {
     });
     const body = await res.json().catch(() => ({}));
     const img = body.data?.[0];
-    if (!res.ok || !img) { console.log(`FAIL ${a.id}: ${res.status} ${body.error?.message ?? JSON.stringify(body)}`); continue; }
+    if (!res.ok || !img) {
+      console.log(`FAIL ${a.id}: ${res.status} ${body.error?.message ?? JSON.stringify(body)}`);
+      if ([401, 402, 403].includes(res.status)) { console.log('OpenRouter refused the key, so every other call would fail too: stopping.'); process.exitCode = 1; break run; }
+      continue;
+    }
     const bytes = img.b64_json ? Buffer.from(img.b64_json, 'base64') : Buffer.from(await (await fetch(img.url)).arrayBuffer());
     const ext = (img.media_type ?? 'image/png').split('/')[1].replace('jpeg', 'jpg');
     let n = 1;

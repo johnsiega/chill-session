@@ -775,7 +775,8 @@ it('rejects --tries that is not a whole number of at least 1', () => {
   - `aspect_ratio: '1:1'`, plus `modelFor(kind).params`.
   - The spend cap is the dry-run estimate plus $0.05. Stop once `spent` reaches it. Warn when `usage.cost` is missing.
   - Write each image, then rewrite `art/manifest.json` straight away (`addRecord`), so a crash loses nothing.
-  - **Approve:** `python scripts/cutout.py <in> art/kits/<kit>/<id>.png` for characters (see Task 1.3), `copyFileSync` for props, then `approve(...)` and save.
+  - **Approve:** `python scripts/cutout.py <in> art/kits/<kit>/<id>.png` for every kind (see Task 1.3; Seedream often ignores `background: transparent`, so props are cut out too), then `approve(...)` and save.
+  - **Refusal:** a 401, 402 or 403 from OpenRouter (bad key, no credit, key limit) stops the run with exit code 1; other failures move on to the next try. Tested in `genAssetCli.test.ts` with a preloaded fake `fetch` in a temp folder, so the real `.env` is never read.
   - The `--kit` for `--approve` is read from the manifest record.
 - [ ] **Step 5: Run it green.** Run `npm test`. Expected: all passed. Then run `node scripts/gen-asset.mjs --kit=rowdy --ids=npc-1 --tries=1 --dry-run` and read the printed prompt by eye.
 - [ ] **Step 6: Commit** with `git commit -m "feat: gen-asset CLI with dry-run estimate and manifest logging"`.
