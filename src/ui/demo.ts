@@ -1,5 +1,6 @@
 // src/ui/demo.ts
 import type { RoomModel } from '../data/types';
+import logoUrl from '../assets/spotify/logo-white.svg';
 import { CELL } from '../room/grid';
 import { buildScene, coverAt } from '../room/scene';
 import { loadSheets, CREATURES } from '../room/skeleton';
@@ -11,6 +12,7 @@ export async function mountDemo(el: HTMLElement, model: RoomModel) {
   const albums = model.albums.slice(0, 3);
   el.innerHTML = `<h1 class="sr-only">${model.owner.isDemo ? "John's room" : 'Your room'}</h1>
     <div class="fit"><div class="stage"><canvas width="1120" height="980" role="img"></canvas></div></div>
+    <p class="logo"><img src="${logoUrl}" alt="Spotify" width="100"></p>
     <p class="credit">Skeleton and clothing sprites from the Liberated Pixel Cup by Johannes Sjölund (wulax) and contributors, CC BY-SA 3.0 / GPL 3, recoloured. Creatures: little weirdos by pebonius, CC0.</p>`;
   const canvas = el.querySelector('canvas')!;
   const stage = el.querySelector<HTMLElement>('.stage')!;

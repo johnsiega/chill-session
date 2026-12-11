@@ -1,4 +1,6 @@
 /* src/ui/room.css */
+/* A scrollbar that comes and goes would change the width the room scales to, and loop. */
+html { scrollbar-gutter: stable; }
 body { margin: 0; background: #000; color: #fff; font: 15px/1.5 Consolas, "Cascadia Mono", monospace; }
 .landing, .fit, .credit, .logo { margin: 0 auto; text-align: center; }
 .landing { padding: 4rem 1rem; display: grid; gap: 1rem; justify-items: center; }
@@ -10,4 +12,5 @@ button:disabled { color: #aaa; border-color: #666; cursor: default; }
 .cover { position: absolute; width: 104px; height: 98px; display: grid; place-items: center; }
 .cover img { width: 98px; height: 98px; border-radius: 4px; }
 @media (min-width: 1024px) { .cover img { border-radius: 8px; } }
+.logo { padding: 1rem 0 0; }
 .credit { max-width: 70ch; padding: 1rem; color: #999; }

@@ -15,5 +15,5 @@ Branch `phase-1`. Nothing has been pushed and there's no GitHub repo yet; ask Jo
 ## Next steps, in order
 **Gate 1 approved** (2026-12-11): `slot` with `angle` is on the 5 banners, the easel and the turntable; prompt v4 is finalized.
 
-1. Tasks 1–5 of `docs/superpowers/plans/2026-12-11-typed-room.md` are done (through `ef05b99`); resume inline at Task 6. The fans are four creatures (ghost, cat, frog, raptor); only John's character is a skeleton. John approves each red test and the gate. Spec: `docs/superpowers/specs/2026-12-11-typed-room-design.md`.
+1. Tasks 1–7 of `docs/superpowers/plans/2026-12-11-typed-room.md` are done (mouse scatter from Task 9 too); resume inline at Task 8. The fans are four creatures (ghost, cat, frog, raptor); only John's character is a skeleton. John approves each red test and the gate. Spec: `docs/superpowers/specs/2026-12-11-typed-room-design.md`.
 2. Not planned yet: Spotify sign-in, live data, album ranking, ReccoBeats.
