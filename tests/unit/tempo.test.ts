@@ -26,18 +26,21 @@ describe('stepMs', () => {
 
 describe('pose', () => {
   it('stands still when resting', () => {
-    for (const actor of [0, 1, 2] as const) expect(pose(null, actor)).toEqual({ frame: 0, hop: false });
+    for (const actor of [0, 1, 2, 3, 4]) expect(pose(null, actor)).toEqual({ frame: 0, hop: false });
   });
-  it('only uses the 7 sprite frames', () => {
-    for (let s = 0; s < 32; s++) for (const a of [0, 1, 2] as const) {
-      expect(pose(s, a).frame).toBeGreaterThanOrEqual(0);
-      expect(pose(s, a).frame).toBeLessThan(7);
+  it('dances your skeleton through the 7 frames while creatures keep their one', () => {
+    for (let s = 0; s < 32; s++) {
+      expect(pose(s, 0).frame).toBeGreaterThanOrEqual(0);
+      expect(pose(s, 0).frame).toBeLessThan(7);
+      for (const a of [1, 2, 3, 4]) expect(pose(s, a).frame).toBe(0);
     }
+    expect(new Set([0, 1, 2, 3, 4, 5, 6, 7].map((s) => pose(s, 0).frame)).size).toBe(7);
   });
-  it('hops you on every beat and the fans on alternate beats', () => {
-    expect([0, 4, 8].map((s) => pose(s, 0).hop)).toEqual([true, true, true]);
-    expect([0, 4, 8].map((s) => pose(s, 1).hop)).toEqual([true, false, true]);
-    expect([0, 4, 8].map((s) => pose(s, 2).hop)).toEqual([false, true, false]);
+  it('hops you on every beat and the fans in alternating pairs', () => {
+    const hops = (a: number) => [0, 4, 8].map((s) => pose(s, a).hop);
+    expect(hops(0)).toEqual([true, true, true]);
+    for (const a of [1, 3]) expect(hops(a)).toEqual([true, false, true]);
+    for (const a of [2, 4]) expect(hops(a)).toEqual([false, true, false]);
     expect(pose(1, 0).hop).toBe(false);
   });
 });

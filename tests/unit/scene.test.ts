@@ -15,6 +15,11 @@ describe('buildScene', () => {
     expect(all(buildScene({ ...base, fans: ['Solo'] })).match(/┌/g)).toHaveLength(1);
     expect(all(buildScene({ ...base, fans: [] }))).not.toContain('┌');
   });
+  it('has room for four fan tags without any overwriting another', () => {
+    const fans = ['Kendrick Lamar', 'Frank Ocean', 'Hev Abi', 'Shanti Dope'];
+    const g = all(buildScene({ ...base, fans }));
+    for (const name of fans) expect(g).toContain(`│ ${name} │`);
+  });
   it('frames only the covers that exist', () => {
     expect(all(buildScene(base)).match(/╔═{13}╗/g)).toHaveLength(3);
     expect(all(buildScene({ ...base, covers: 0 }))).not.toMatch(/╔═{13}╗/);
