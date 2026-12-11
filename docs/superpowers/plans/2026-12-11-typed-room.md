@@ -480,6 +480,7 @@ export const YOU: Look;
 export const CREATURES: readonly ['ghost', 'cat', 'frog', 'raptor'];
 export function composite(layers: ArrayLike<number>[], tint: RGB): Map<number, RGB>; // key = pixel index
 export function loadSheets(): Promise<Map<string, HTMLImageElement>>; // your layers and the creatures, by file name
+export function drawSkeleton(ctx: CanvasRenderingContext2D, sheets: Map<string, HTMLImageElement>, look: Look, frame: number, x: number, y: number): void; // x,y = feet
 export function drawCreature(ctx: CanvasRenderingContext2D, img: HTMLImageElement, x: number, y: number): void; // x,y = feet
 ```
 
@@ -517,7 +518,7 @@ describe('composite', () => {
 });
 ```
 
-- [ ] **Step 4: Run red.**
+- [ ] **Step 4: Run red. Stop for John's OK.**
 - [ ] **Step 5: Implement** `src/room/skeleton.ts`
 
 ```ts
