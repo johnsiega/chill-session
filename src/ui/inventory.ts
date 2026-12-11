@@ -5,21 +5,12 @@ import { FAN_SPOTS } from '../room/scene';
 
 const make = <K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> = {}) => Object.assign(document.createElement(tag), props);
 
-export function mountInventory(el: HTMLElement, stage: HTMLElement, model: RoomModel) {
-  const card = make('dialog', { className: 'card' });
-  const open = (a: Artist) => {
-    const form = make('form', { method: 'dialog' });
-    form.append(make('button', { textContent: 'Close' }));
-    const tracks = make('ul');
-    tracks.append(...a.topTrackNames.map((t) => make('li', { textContent: t })));
-    card.replaceChildren(make('h2', { textContent: a.name }), tracks, make('a', { href: a.spotifyUrl, textContent: 'Open in Spotify' }), form);
-    card.showModal();
-  };
-
+export function mountInventory(el: HTMLElement, stage: HTMLElement, model: RoomModel, open: (a: Artist) => void) {
   const list = make('ul', { className: 'inventory' });
   list.setAttribute('aria-label', 'Room inventory');
   for (const a of model.artists) {
     const button = make('button', { type: 'button', textContent: a.name });
+    button.dataset.artist = a.id;
     button.addEventListener('click', () => open(a));
     const li = make('li'); li.append(button); list.append(li);
   }
@@ -38,5 +29,5 @@ export function mountInventory(el: HTMLElement, stage: HTMLElement, model: RoomM
     stage.append(hit);
   });
 
-  el.append(list, card);
+  el.append(list);
 }

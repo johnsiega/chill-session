@@ -16,11 +16,30 @@ button:disabled { color: #aaa; border-color: #666; cursor: default; }
 .credit { max-width: 70ch; padding: 1rem; color: #999; }
 .fan { position: absolute; width: 100px; height: 110px; padding: 0; background: transparent; border: 0; cursor: pointer; }
 .inventory { max-width: 60ch; margin: 0 auto; padding: 1rem; list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; justify-content: center; }
-.inventory a, .card a { color: #fff; }
-.card { max-width: min(40ch, 90vw); color: #fff; background: #000; border: 2px solid #fff; }
-.card { margin: auto; padding: 1.5rem 2rem; text-align: center; }
-.card ul { list-style: none; padding: 0; }
-.card form { margin-top: 1rem; }
 [hidden] { display: none !important; }
 .bar { display: flex; gap: 1rem; justify-content: center; margin: 0.5rem 0; }
 .landing [role="alert"] { color: #ff3b30; margin: 0; }
+.inventory a { color: #fff; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0fr); transition: grid-template-columns 0.3s ease; }
+.layout > * { min-width: 0; }
+.side { display: grid; gap: 0.75rem; padding: 0.75rem; box-sizing: border-box; align-content: start; }
+.close { justify-self: start; }
+@media (min-width: 1000px) {
+  .layout.open { grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); }
+  .side { position: sticky; top: 0; height: 100vh; grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr); align-content: stretch; }
+}
+@media (max-width: 999px) { .layout { grid-template-columns: minmax(0, 1fr); } .albums { max-height: 70vh; } }
+.framed { position: relative; padding: 1.5em 2ch; }
+.frame { position: absolute; white-space: pre; line-height: 1.5; pointer-events: none; }
+.frame.top { top: 0; left: 0; } .frame.bottom { bottom: 0; left: 0; }
+.frame.left { top: 1.5em; left: 0; } .frame.right { top: 1.5em; right: 0; }
+.frame.probe { visibility: hidden; top: 0; left: 0; }
+.albums { display: grid; grid-template-rows: auto minmax(0, 1fr); background: #000; }
+.albums .frame, .albums h2, .albums h2 a, .albums h3 { color: #ff3b30; }
+.albums h2 { margin: 0 0 0.5rem; }
+.albums .scroll { overflow-y: auto; }
+.releases { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 1rem; }
+.release { display: block; width: 100%; padding: 0; border: 0; background: none; }
+.release img { display: block; width: 100%; aspect-ratio: 1; border-radius: 4px; }
+@media (min-width: 1024px) { .release img { border-radius: 8px; } }
+.releases a { display: block; margin-top: 0.25rem; color: #fff; overflow-wrap: anywhere; }

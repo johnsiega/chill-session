@@ -2,6 +2,7 @@
 import type { RoomModel } from '../data/types';
 import type { Source } from './source';
 import { mountInventory } from './inventory';
+import { mountPanel } from './panel';
 import logoUrl from '../assets/spotify/logo-white.svg';
 import { CELL } from '../room/grid';
 import { buildScene, coverAt } from '../room/scene';
@@ -45,7 +46,8 @@ export async function mountRoom(el: HTMLElement, model: RoomModel, source: Sourc
     stage.append(link);
   });
 
-  mountInventory(col, stage, model);
+  const panel = mountPanel(el.querySelector<HTMLElement>('.layout')!, source, () => {});
+  mountInventory(col, stage, model, (a) => void panel.open(a));
 
   const sheets = await loadSheets();
   const ctx = canvas.getContext('2d')!;
