@@ -492,10 +492,10 @@ function sticker(ctx: CanvasRenderingContext2D, px: Map<number, RGB>, width: num
 }
 
 export function drawSkeleton(ctx: CanvasRenderingContext2D, sheets: Map<string, HTMLImageElement>, look: Look, frame: number, x: number, y: number) {
-  const S = 4, px = pixels(sheets, look, frame);
+  const S = 3, px = pixels(sheets, look, frame);
   const x0 = Math.round(x - 32 * S), y0 = Math.round(y - 62 * S);
   sticker(ctx, px, 64, S, x0, y0);
-  ctx.font = 'bold 6px Consolas, "Cascadia Mono", monospace';
+  ctx.font = 'bold 5px Consolas, "Cascadia Mono", monospace';
   for (const [k, colour] of px) { // texture glyphs on the skeleton only
     const l = (colour[0] * 0.3 + colour[1] * 0.59 + colour[2] * 0.11) / 255;
     if (l > 0.15) { ctx.fillStyle = l > 0.6 ? '#0006' : '#fff6'; ctx.fillText(l > 0.75 ? '@' : l > 0.45 ? '#' : '%', x0 + (k % 64) * S, y0 + (k >> 6) * S); }
@@ -512,7 +512,7 @@ export function drawCreature(ctx: CanvasRenderingContext2D, img: HTMLImageElemen
     px.set(k, [data[k * 4], data[k * 4 + 1], data[k * 4 + 2]]);
     low = Math.max(low, (k >> 5) + 1);
   }
-  sticker(ctx, px, 32, 5, Math.round(x - 80), Math.round(y - low * 5));
+  sticker(ctx, px, 32, 3, Math.round(x - 48), Math.round(y - low * 3));
 }
 ```
 
@@ -602,10 +602,10 @@ export function paint(ctx: CanvasRenderingContext2D, grid: Grid, sheets: Map<str
   });
   const at = (x: number, y: number, z = 0) => { const [c, r] = project(x, y, z); return [c * CELL.w, r * CELL.h + 8] as const; };
   const you = pose(step, 0), [x, y] = at(...SOFA);
-  drawSkeleton(ctx, sheets, YOU, you.frame, x, y - (you.hop ? 8 : 0));
+  drawSkeleton(ctx, sheets, YOU, you.frame, x, y - (you.hop ? 6 : 0));
   FAN_SPOTS.slice(0, fans).forEach((spot, n) => {
     const [fx, fy] = at(...spot);
-    drawCreature(ctx, sheets.get(CREATURES[n])!, fx, fy - (pose(step, n + 1).hop ? 16 : 0));
+    drawCreature(ctx, sheets.get(CREATURES[n])!, fx, fy - (pose(step, n + 1).hop ? 12 : 0));
   });
 }
 ```
@@ -843,8 +843,8 @@ export function mountInventory(el: HTMLElement, stage: HTMLElement, model: RoomM
     const [c, r] = project(...FAN_SPOTS[n]);
     const hit = make('button', { type: 'button', className: 'fan', tabIndex: -1 });
     hit.setAttribute('aria-hidden', 'true');
-    hit.style.left = `${c * CELL.w - 60}px`;
-    hit.style.top = `${r * CELL.h - 180}px`;
+    hit.style.left = `${c * CELL.w - 50}px`;
+    hit.style.top = `${r * CELL.h - 100}px`;
     hit.addEventListener('click', () => open(a));
     stage.append(hit);
   });
@@ -856,7 +856,7 @@ export function mountInventory(el: HTMLElement, stage: HTMLElement, model: RoomM
 In `demo.ts`, call `mountInventory(el, stage, model)` after the covers. In `room.css`:
 
 ```css
-.fan { position: absolute; width: 120px; height: 190px; padding: 0; background: transparent; border: 0; }
+.fan { position: absolute; width: 100px; height: 110px; padding: 0; background: transparent; border: 0; }
 .inventory { max-width: 60ch; margin: 0 auto; padding: 1rem; list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; justify-content: center; }
 .inventory a, .card a { color: #fff; }
 .card { max-width: min(40ch, 90vw); color: #fff; background: #000; border: 2px solid #fff; }
