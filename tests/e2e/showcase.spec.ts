@@ -102,3 +102,26 @@ test('the demo room can be rearranged, but its search asks you to sign in', asyn
   await roster(page).getByRole('button', { name: 'Walter', exact: true }).click();
   await expect(card(page).getByRole('searchbox', { name: 'Sign in to search Spotify' })).toBeDisabled();
 });
+
+const dragTo = async (page: Page, from: import('@playwright/test').Locator, to: import('@playwright/test').Locator) => {
+  const a = (await from.boundingBox())!, b = (await to.boundingBox())!;
+  await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(a.x + a.width / 2 + 20, a.y + a.height / 2 + 20, { steps: 4 });
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 10 });
+  await page.mouse.up();
+};
+
+test('dragging a creature out to the roster and back into the room picture', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 2200 }); // the whole column on screen
+  await stubSpotify(page);
+  await page.goto('/?room=me');
+  await dragTo(page, room(page).locator('[data-creature="frog"]'), roster(page));
+  await expect(count(page)).toHaveText('4 of 5');
+  await expect(card(page)).toBeHidden(); // a drag is not a click
+  await dragTo(page, roster(page).locator('[data-creature="frog"]'), page.locator('canvas.room'));
+  await expect(count(page)).toHaveText('5 of 5');
+  await dragTo(page, page.locator('.fan').first(), roster(page));
+  await expect(count(page)).toHaveText('4 of 5');
+  await expect(page.locator('.side')).toBeHidden(); // dragging a fan doesn't open the crate
+});
