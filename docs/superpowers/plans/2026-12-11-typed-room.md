@@ -642,7 +642,7 @@ export async function stubNetwork(page: Page) {
 ```ts
 // tests/e2e/demo.spec.ts
 import { test, expect } from '@playwright/test';
-import snapshot from '../../src/demo/snapshot.json';
+import snapshot from '../../src/demo/snapshot.json' with { type: 'json' };
 import { stubNetwork } from './helpers';
 
 test('the demo room opens from the landing page with 3 linked covers and no Spotify API calls', async ({ page }) => {
@@ -868,7 +868,7 @@ new ResizeObserver(() => {
 
 ```ts
 import { test, expect } from '@playwright/test';
-import snapshot from '../../src/demo/snapshot.json';
+import snapshot from '../../src/demo/snapshot.json' with { type: 'json' };
 import { stubNetwork } from './helpers';
 
 test('the inventory lists all artists and albums, and a card opens and closes by keyboard', async ({ page }) => {

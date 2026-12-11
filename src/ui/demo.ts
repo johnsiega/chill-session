@@ -1,0 +1,35 @@
+// src/ui/demo.ts
+import type { RoomModel } from '../data/types';
+import { CELL } from '../room/grid';
+import { buildScene, coverAt } from '../room/scene';
+import { loadSheets, CREATURES } from '../room/skeleton';
+import { bpmFor, stepMs } from '../room/tempo';
+import { paint } from '../room/render';
+
+export async function mountDemo(el: HTMLElement, model: RoomModel) {
+  const fans = model.artists.slice(0, 4).map((a) => a.name);
+  const albums = model.albums.slice(0, 3);
+  el.innerHTML = `<h1 class="sr-only">${model.owner.isDemo ? "John's room" : 'Your room'}</h1>
+    <div class="fit"><div class="stage"><canvas width="1120" height="980" role="img"></canvas></div></div>
+    <p class="credit">Skeleton and clothing sprites from the Liberated Pixel Cup by Johannes Sjölund (wulax) and contributors, CC BY-SA 3.0 / GPL 3, recoloured. Creatures: little weirdos by pebonius, CC0.</p>`;
+  const canvas = el.querySelector('canvas')!;
+  const stage = el.querySelector<HTMLElement>('.stage')!;
+  canvas.setAttribute('aria-label', `A room drawn in text. You are a dancing skeleton, joined by ${fans.map((f, i) => `a ${CREATURES[i]} (${f} fan)`).join(', ')}.`);
+
+  albums.forEach((album, i) => {
+    const [c, r] = coverAt(i as 0 | 1 | 2);
+    const link = Object.assign(document.createElement('a'), { className: 'cover', href: album.spotifyUrl });
+    link.style.left = `${c * CELL.w}px`;
+    link.style.top = `${r * CELL.h}px`;
+    link.append(Object.assign(document.createElement('img'), { src: album.imageUrl, alt: `${album.name}, open in Spotify` }));
+    stage.append(link);
+  });
+
+  const sheets = await loadSheets();
+  const ctx = canvas.getContext('2d')!;
+  const bpm = bpmFor(model.nowPlaying);
+  let step = 0;
+  const draw = () => paint(ctx, buildScene({ names: model.artists.map((a) => a.name), fans, track: model.nowPlaying?.trackName ?? null, covers: albums.length, step }), sheets, fans.length, bpm ? step : null, null);
+  draw();
+  if (bpm) setInterval(() => { step++; draw(); }, stepMs(bpm));
+}
