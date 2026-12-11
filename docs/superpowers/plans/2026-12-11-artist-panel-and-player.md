@@ -29,7 +29,7 @@
   - Only Task 9 contacts real Spotify, with John signing in himself. Claude never types his login.
 - **Never** read or commit `.env`. No OpenRouter spend. No new npm dependency.
 - **Messages:** the spec's wording, plus two additions: "Spotify didn't answer. Try again later." for any other failure, and "This browser can't play Spotify." when the SDK can't start.
-- **Commits** end with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+- **Commits** end with `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`.
 
 ## File map
 
@@ -86,6 +86,11 @@ export async function mountRoom(el: HTMLElement, model: RoomModel, source: Sourc
 ---
 
 ### Task 0: Re-check Spotify (no code)
+
+**Result (December 11):**
+- Artist albums return at most **10 per page** (default 5), so the code asks for `limit=10`. Album tracks and top items allow 50.
+- `PUT /me/player/play` takes `context_uri`, `offset.uri` and `device_id` as planned. The March changelog only restored `external_ids`.
+- The current SDK pages name the `streaming` scope but no longer list `user-read-email` and `user-read-private`. The plan keeps all three; Task 10 shows whether playback works.
 
 Spotify changed its developer rules twice this year, so confirm the facts this plan depends on before building on them.
 
@@ -957,8 +962,8 @@ export async function mountLive(app: HTMLElement) {
     return home(e.kind);
   }
   const room = await mountRoom(app, model, {
-    releases: (a) => guard(api.all<SAlbum>(`/artists/${a.id}/albums?include_groups=album,single`)).then(toReleases),
-    tracks: (r) => guard(api.all<STrack>(`/albums/${r.id}/tracks`)).then(toTracks),
+    releases: (a) => guard(api.all<SAlbum>(`/artists/${a.id}/albums?include_groups=album,single&limit=10`)).then(toReleases),
+    tracks: (r) => guard(api.all<STrack>(`/albums/${r.id}/tracks?limit=50`)).then(toTracks),
     playback: null, // Task 7
     signOut: () => { signOut(); home(); },
   });
@@ -1595,9 +1600,9 @@ export async function saveDemo(app: HTMLElement) {
   const out: Record<string, { releases: Release[]; tracks: Record<string, Track[]> }> = {};
   let requests = 0;
   for (const a of snapshot.artists) {
-    const releases = toReleases(await api.all<SAlbum>(`/artists/${a.id}/albums?include_groups=album,single`));
+    const releases = toReleases(await api.all<SAlbum>(`/artists/${a.id}/albums?include_groups=album,single&limit=10`));
     const tracks: Record<string, Track[]> = {};
-    for (const r of releases) { tracks[r.id] = toTracks(await api.all<STrack>(`/albums/${r.id}/tracks`)); requests++; }
+    for (const r of releases) { tracks[r.id] = toTracks(await api.all<STrack>(`/albums/${r.id}/tracks?limit=50`)); requests++; }
     out[a.id] = { releases, tracks };
     status.textContent = `${a.name}: ${releases.length} releases (${requests} album requests so far)`;
   }
@@ -1614,7 +1619,7 @@ else if (location.pathname.endsWith('/callback')) { ... }
 ```
 
 - [ ] **Step 4: Fill the data with John.**
-  1. Tell John it costs one request per release, about 5 to 150 in total, against the app's quota.
+  1. Tell John it costs one request per release plus one per 10 releases for the lists, so up to a few hundred against the app's quota.
   2. In the browser pane on `npm run dev`, John presses Connect Spotify and signs in himself.
   3. Open `http://127.0.0.1:5173/save-demo` and wait for "Done".
   4. Read `#out` with `javascript_tool`, and write it to `src/demo/discography.json`. Check that every cover URL is `i.scdn.co`.
