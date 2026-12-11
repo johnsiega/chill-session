@@ -1,5 +1,6 @@
 // src/ui/demo.ts
 import type { RoomModel } from '../data/types';
+import { mountInventory } from './inventory';
 import logoUrl from '../assets/spotify/logo-white.svg';
 import { CELL } from '../room/grid';
 import { buildScene, coverAt } from '../room/scene';
@@ -33,14 +34,21 @@ export async function mountDemo(el: HTMLElement, model: RoomModel) {
     stage.append(link);
   });
 
+  mountInventory(el, stage, model);
+
   const sheets = await loadSheets();
   const ctx = canvas.getContext('2d')!;
   const bpm = bpmFor(model.nowPlaying);
   let step = 0;
   let pointer: Pointer = null;
   const draw = () => paint(ctx, buildScene({ names: model.artists.map((a) => a.name), fans, track: model.nowPlaying?.trackName ?? null, covers: albums.length, step }), sheets, fans.length, bpm ? step : null, pointer);
-  canvas.addEventListener('mousemove', (e) => { pointer = { x: e.offsetX, y: e.offsetY }; draw(); });
-  canvas.addEventListener('mouseleave', () => { pointer = null; draw(); });
+  // On the stage, not the canvas, so the covers and creature click areas don't interrupt the scatter.
+  stage.addEventListener('mousemove', (e) => {
+    const r = canvas.getBoundingClientRect(), k = canvas.width / r.width;
+    pointer = { x: (e.clientX - r.left) * k, y: (e.clientY - r.top) * k };
+    draw();
+  });
+  stage.addEventListener('mouseleave', () => { pointer = null; draw(); });
   draw();
   if (bpm) setInterval(() => { step++; draw(); }, stepMs(bpm));
 }
