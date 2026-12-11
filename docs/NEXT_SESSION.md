@@ -14,7 +14,7 @@ Mocks: `docs/mockups/2026-12-11-nitpicks.html`, opened through the dev server at
 7. One click on an album loads it and shows only its songs. No "Load into player" button, no tabs left over.
 8. The landing page is redesigned.
 
-Inferences in the mock, to confirm: "On the wall" is dropped too; Rename and "Back to roster" move to the crate header (keyboard and touch need them once the list goes); each wall frame gets an `[open spotify]` link, because Spotify requires a link back with the artwork (the artwork itself need not be it). `covers.spec` and the wall tests assume the cover is the link and will need updating.
+Inferences in the mock, to confirm: "On the wall" is dropped too; Rename and "Back to roster" move to the crate header (keyboard and touch need them once the list goes); each wall frame gets an `[open spotify]` link (our reading: Spotify says artwork must be "accompanied by" a link back, not that it must be the link; the policy page read was dated effective 2027-01-07). Also in the mock, to confirm: the crate and album views replace the whole page (the room is hidden while browsing), and on phones the wall covers sit in a row under the room. `covers.spec` and the wall tests assume the cover is the link and will need updating.
 
 Skills John asked to use for the build: https://github.com/miqdadbadjuber/anti-slop and https://www.ui-skills.com/skills/jakubkrehel/better-ui, with frontend-design.
 

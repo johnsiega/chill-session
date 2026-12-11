@@ -22,7 +22,7 @@
   canvas { image-rendering: pixelated; }
 
   /* room */
-  .room { position: relative; width: min(100%, 1120px, 118vh); container-type: inline-size; }
+  .room { position: relative; width: min(100%, 1120px, 100vh); container-type: inline-size; }
   .room > canvas { width: 100%; height: auto; display: block; }
   .cover { position: absolute; width: 9.4%; aspect-ratio: 1; padding: 0; border: 0; border-radius: 8px; min-height: 0; }
   .art { display: grid; place-items: center; text-align: center; border-radius: 8px; color: #fff; font: bold 14px/1.2 Consolas, monospace; padding: 6px; aspect-ratio: 1; }
@@ -52,35 +52,48 @@
   /* crate and album: full width views */
   .view { width: min(100%, 1500px); background: #000; border: 2px solid var(--line, #ff3b30); padding: clamp(12px, 2vw, 32px); display: grid; gap: 20px; }
   .head { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  .head h2 a { color: inherit; }
+  .front a, .head a { color: #fff; font-weight: bold; }
+  .head h2 a { color: #ff3b30; }
+  .bar { position: absolute; top: 8px; right: 8px; display: flex; gap: 8px; }
+  .bar button { min-height: 44px; font-size: 14px; padding: 0 12px; }
+  .logo { background: #000; padding: 10px 14px; }
+  .shelf { display: none; }
+  @media (max-width: 700px) {
+    main { padding-top: 64px; }
+    .room .cover, .room .tags { display: none; }
+    .shelf { display: flex; gap: 12px; justify-content: center; }
+    .shelf figure { margin: 0; width: 104px; display: grid; background: #000; }
+    .shelf .cover { position: static; width: 104px; }
+    .shelf .cover .art { width: 104px; font-size: 13px; }
+    .shelf button:not(.cover), .shelf a { display: grid; place-items: center; min-height: 44px; border: 0; padding: 0; color: #ccc; font-size: 14px; }
+  }
   .head h2 { margin: 0; font-size: clamp(28px, 3vw, 48px); color: #ff3b30; margin-right: auto; }
   .head canvas { width: 96px; height: 96px; }
   .tabs button { border-color: #ff3b30; color: #ff3b30; } .tabs button[aria-pressed="true"] { background: #ff3b30; color: #000; }
   .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start; }
   .spines { list-style: none; margin: 0; padding: 0; max-height: 62vh; overflow-y: auto; }
-  .spines button { width: 100%; text-align: left; border: 0; border-bottom: 2px solid #444; display: flex; justify-content: space-between; gap: 12px; min-height: 60px; font-size: clamp(18px, 1.8vw, 28px); transition: padding-left 0.15s; }
-  .spines button .y { color: #999; }
-  .spines button.up { padding-left: 2.5rem; border-bottom-color: #ff3b30; }
+  .spines button { width: 100%; text-align: left; border: 0; display: flex; white-space: nowrap; padding-inline: 0; min-height: 60px; font-size: clamp(18px, 1.8vw, 28px); transition: padding-left 0.15s; }
+  .spines .fill { flex: 1; min-width: 0; overflow: hidden; color: #999; }
+  .spines .y { color: #999; }
+  .spines button.up { padding-left: 2.5rem; color: #ff3b30; }
   .front { text-align: center; display: grid; gap: 8px; justify-items: center; position: relative; }
   .front .art { width: min(100%, 52vh); font-size: 28px; position: relative; z-index: 1; }
   .sleeve { position: relative; width: min(100%, 52vh); padding-top: 70px; }
   .sleeve .art { width: 100%; }
-  .record { aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #000 0 2.5%, #ff3b30 3% 17%, #000 18%, transparent 19%), repeating-radial-gradient(circle, #111 0 5px, #2c2c2c 6px 8px); }
-  .sleeve .record { position: absolute; width: 80%; left: 10%; top: 0; }
+  .sleeve { width: min(100%, 42vh); display: grid; justify-items: center; }
+  .sleeve canvas { width: 70%; margin-bottom: -4px; }
+  .sleeve .art { width: 100%; }
 
   .album { --line: #fff; }
-  .nowart { width: min(100%, 460px); }
+  .nowart { width: min(100%, 36vh); }
   .nowart .art { width: 100%; font-size: 34px; }
   .left { display: grid; justify-items: center; gap: 12px; text-align: center; }
   .left a { color: #fff; font-weight: bold; }
   .tracks { list-style: none; margin: 0; padding: 0; max-height: 70vh; overflow-y: auto; }
   .tracks button { width: 100%; display: flex; justify-content: space-between; border: 0; border-bottom: 2px solid #333; font-size: clamp(18px, 1.6vw, 24px); min-height: 56px; text-align: left; gap: 12px; }
   .tracks button[aria-current="true"] { background: #fff; color: #000; }
-  .deck { display: flex; gap: 20px; align-items: center; }
-  .deck canvas { width: 140px; height: 140px; }
-  .deck .record { width: 140px; }
-  .deck.on .record { animation: spin 1.8s linear infinite; background-image: radial-gradient(circle, #000 0 2.5%, #ff3b30 3% 17%, #000 18%, transparent 19%), conic-gradient(transparent 0 20%, #fff3 25%, transparent 30%), repeating-radial-gradient(circle, #111 0 5px, #2c2c2c 6px 8px); }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  @media (prefers-reduced-motion: reduce) { .deck.on .record { animation: none; } }
+  .deck canvas { width: 180px; height: 180px; }
 
   .roster { background: #000; border: 2px solid #fff; padding: 20px; text-align: center; width: min(100%, 1120px); }
   .roster h2 { margin: 0 0 12px; }
@@ -89,7 +102,8 @@
 
   nav { position: fixed; left: 8px; bottom: 8px; display: flex; gap: 4px; flex-wrap: wrap; z-index: 9; max-width: calc(100% - 16px); }
   nav button { font-size: 13px; min-height: 44px; padding: 0 10px; border-color: #666; color: #ccc; }
-  main { padding-bottom: 72px; }
+  main { padding-bottom: 72px; position: relative; }
+  .s-crate, .s-album { padding-top: 64px; }
   @media (max-width: 800px) { .two { grid-template-columns: minmax(0, 1fr); } .front { order: -1; } .spines, .tracks { max-height: none; } }
 </style>
 </head>
@@ -102,6 +116,7 @@ import { buildScene, coverAt, wallpaperRow, FAN_SPOTS } from '/src/room/scene.ts
 import { CELL, project } from '/src/room/grid.ts';
 import { loadSheets, drawSkeleton, drawCreature, YOU } from '/src/room/skeleton.ts';
 import { TITLE } from '/src/room/title.ts';
+import { drawHolder, drawVinyl, VINYL } from '/src/ui/vinyl.ts';
 
 const sheets = await loadSheets();
 const main = document.querySelector('main');
@@ -126,6 +141,10 @@ function room({ crew = true, covers = true } = {}) {
   ctx.textBaseline = 'top';
   ctx.translate(0, -TOP * CELL.h);
   ctx.font = 'bold 14px Consolas, monospace';
+  ctx.fillStyle = '#000';
+  ctx.beginPath();
+  [[0, 0, 18], [20, 0, 18], [20, 0, 0], [20, 20, 0], [0, 20, 0], [0, 20, 18]].forEach((p, i) => { const [c, r] = project(...p); ctx[i ? 'lineTo' : 'moveTo'](c * CELL.w, r * CELL.h); });
+  ctx.fill();
   grid.cells.forEach(({ ch, color }, n) => {
     const row = Math.floor(n / grid.w);
     if (ch === ' ' || row < TOP) return;
@@ -159,6 +178,13 @@ function room({ crew = true, covers = true } = {}) {
 }
 
 const open = (i) => { album = i; song = -1; go('album'); };
+const spotify = (textContent) => el('a', { href: 'https://open.spotify.com', textContent });
+let moving = !matchMedia('(prefers-reduced-motion: reduce)').matches, angle = 0;
+// phones: the covers are too small inside the room, so they get their own row under it
+const shelf = () => el('div', { className: 'shelf' }, ...[0, 1, 2].map((i) => {
+  const c = btn('', () => open(i), 'cover'); c.ariaLabel = 'Play ' + ALBUMS[i][0]; c.append(art(i, ALBUMS[i][0]));
+  return el('figure', {}, c, spotify('open spotify'), btn('swap'));
+}));
 
 const SCREENS = {
   landing: () => {
@@ -176,36 +202,40 @@ const SCREENS = {
   room: () => {
     const roster = el('section', { className: 'roster' }, el('h2', { textContent: 'Roster' }), el('div', { className: 'row' },
       ...['horseman', 'spook', 'pinkman', 'rockman', 'skull', 'stareyes', 'walter'].map((id) => el('button', { type: 'button' }, creature(id), id[0].toUpperCase() + id.slice(1)))));
-    return [title(), room(), roster];
+    return [title(), room(), shelf(), btn('Show the welcome', () => go('welcome')), roster];
   },
   crate: () => {
     const front = el('div', { className: 'front' });
     const show = (i, li) => {
-      front.replaceChildren(el('div', { className: 'sleeve' }, el('div', { className: 'record' }), art(i)), el('strong', { textContent: `${ALBUMS[i][0]} (${ALBUMS[i][1]})` }));
+      const peek = el('canvas', { width: VINYL * 4, height: 9 * 4 });
+      drawVinyl(peek.getContext('2d'), 0, 0, 4, 0, 9);
+      front.replaceChildren(el('div', { className: 'sleeve' }, peek, art(i)), spotify(`${ALBUMS[i][0]} (${ALBUMS[i][1]})`));
       list.querySelectorAll('button').forEach((b, n) => b.classList.toggle('up', n === i));
     };
     const list = el('ul', { className: 'spines' }, ...ALBUMS.map(([name, year], i) => {
       const b = btn('', () => open(i));
-      b.append(el('span', { textContent: name }), el('span', { className: 'y', textContent: year }));
+      b.append(el('span', { textContent: '|__' + name }), el('span', { className: 'fill', textContent: '_'.repeat(90), ariaHidden: 'true' }), el('span', { className: 'y', textContent: year + '__|' }));
       b.onmouseenter = b.onfocus = () => show(i);
       return el('li', {}, b);
     }));
     queueMicrotask(() => show(album));
     const view = el('section', { className: 'view' },
-      el('div', { className: 'head' }, creature('gelatine'), el('h2', { textContent: 'Oasis' }), btn('Rename'), btn('Back to roster'), btn('[x] Close', () => go('room'))),
+      el('div', { className: 'head' }, creature('gelatine'), el('h2', {}, spotify('Oasis')), btn('Rename'), btn('Back to roster'), btn('[x] Close', () => go('room'))),
       el('div', { className: 'row tabs', style: 'justify-content:flex-start' }, el('button', { textContent: 'Albums', ariaPressed: 'true' }), el('button', { textContent: 'Singles and EPs', ariaPressed: 'false' })),
       el('div', { className: 'two' }, list, front));
     return [view];
   },
   album: () => {
     const playing = song >= 0;
-    const deck = el('div', { className: 'deck' + (playing ? ' on' : '') }, creature('gelatine'), el('div', { className: 'record' }));
+    const holder = el('canvas', { width: 120, height: 120 });
+    drawHolder(holder, sheets.get('gelatine'), angle);
+    const deck = el('div', { className: 'deck' }, holder);
     const left = el('div', { className: 'left' }, deck,
       el('div', { className: 'nowart' }, art(album)),
-      el('a', { href: 'https://open.spotify.com', textContent: ALBUMS[album][0] + ' (open in Spotify)' }),
+      spotify(ALBUMS[album][0] + ' (open in Spotify)'),
       el('span', { textContent: 'Oasis' }),
       el('span', { textContent: playing ? `[||]  ${TRACKS[song][0]}  ----------  0:06 / ${TRACKS[song][1]}` : 'Pick a song.' }),
-      el('img', { src: '/src/assets/spotify/logo-white.svg', alt: 'Spotify', width: 100 }));
+      );
     const list = el('ol', { className: 'tracks' }, ...TRACKS.map(([name, len], i) => {
       const b = btn('', () => { song = i; render(); });
       b.append(el('span', { textContent: `${String(i + 1).padStart(2, '0')}  ${name}` }), el('span', { textContent: len }));
@@ -220,7 +250,9 @@ const SCREENS = {
 
 function render() {
   main.className = 's-' + screen;
-  main.replaceChildren(...SCREENS[screen]());
+  main.replaceChildren(...SCREENS[screen](), el('img', { className: 'logo', src: '/src/assets/spotify/logo-white.svg', alt: 'Spotify', width: 128 }));
+  if (!['landing', 'welcome'].includes(screen)) main.append(el('div', { className: 'bar' },
+    btn(moving ? 'Pause motion' : 'Play motion', () => { moving = !moving; render(); }), btn('Sign out', () => go('landing'))));
   document.querySelectorAll('nav button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.s === screen)));
 }
 function go(s) { screen = s; history.replaceState(null, '', '?s=' + s + (song >= 0 ? '&song=' + song : '')); render(); window.scrollTo(0, 0); }
@@ -228,6 +260,10 @@ function go(s) { screen = s; history.replaceState(null, '', '?s=' + s + (song >=
 document.querySelector('nav').append(...Object.keys(SCREENS).map((s) => { const b = btn(s, () => go(s)); b.dataset.s = s; return b; }));
 const rows = Math.ceil(window.screen.height / 42) + 2;
 document.querySelector('#wall').textContent = Array.from({ length: rows }, (_, r) => wallpaperRow(CREW.map((c) => c[1]), r, 0, 400)).join('\n');
+setInterval(() => { // only the held record moves here
+  const c = document.querySelector('.deck canvas');
+  if (c && moving && song >= 0) drawHolder(c, sheets.get('gelatine'), (angle += 0.4));
+}, 120);
 const q = new URLSearchParams(location.search);
 if (SCREENS[q.get('s')]) screen = q.get('s');
 if (q.has('song')) song = Number(q.get('song'));
