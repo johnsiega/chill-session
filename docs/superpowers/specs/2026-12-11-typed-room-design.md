@@ -2,13 +2,13 @@
 
 > Status: John approved the look on December 11, 2026 (Asia/Manila). This written version is waiting for review.
 > Replaces §2, §3, §6 and §7 of `2026-12-11-chill-session-design.md`. Its §1 (concept and audience), §4 (data) and §5 (constraints) still apply, with the changes below.
-> Look reference: `docs/mockups/2026-12-11-typed-room.html` (open it in a browser).
+> Look reference: `docs/mockups/2026-12-11-typed-room-creatures.html` (open it in a browser). John approved its lineup on December 11.
 
 ## 1. Look
 
 - An isometric two-wall room, **black and white**, drawn in **typed characters on one grid**.
 - Block-letter title. Top artists' names repeat dimly behind the room.
-- **Only two things are not characters:** the skeletons (coloured pixel art with a thick white and black border) and the album covers (real images).
+- **Only these are not typed characters:** your skeleton and the four creatures (coloured pixel art with a thick white and black border) and the album covers (real images).
 - No dialogue box and no generated Rowdy art.
 
 ## 2. Room contents
@@ -16,25 +16,25 @@
 | Item | Detail |
 |---|---|
 | You | Purple skeleton with plate helmet and shoulder armour, on the couch |
-| Two fans | Top 2 artists, each with a name tag. Green with blonde hair; pink in hood and robe |
+| Four fans | Top 4 artists in rank order, each with a name tag: ghost, cat, frog, raptor |
 | Covers | Top 3 albums, upright on the right wall in typed frames |
 | Now playing | The round record rug, with the track name in the middle |
 | Furniture | Window with moon, couch, TV on a cabinet, boombox, fairy lights |
 
 The inventory and background names cover all top 5 artists; the inventory also lists all top 5 albums. §4's niche-kit row no longer applies.
 
-Skeletons can be recoloured and redressed only from the layers in the sprite set.
+Your skeleton uses the Liberated Pixel Cup layers. The creatures are from "little weirdos" by pebonius (CC0), in their own colours.
 
 **Known weakness, accepted:** the typed couch, TV and boombox are harder to read than solid shapes. Improve them with fewer, larger strokes. Do not add furniture.
 
-**Roster (added by John, December 11):** besides the LPC skeletons, the creatures in `src/assets/weirdos/` (pebonius, CC0) can be room characters. They keep their own colours. Each is a single 32×32 frame, so they hop but don't dance. Head-only ones aren't room characters. Which character is which is still open.
+**Roster:** `src/assets/weirdos/` also holds creatures not cast yet (gelatine, horseman, spook). Head-only ones aren't room characters.
 
 ## 3. Interaction and motion
 
 - **Landing:** "Peek at John's room" and "Connect Spotify".
 - Click a fan: artist card. Click a cover: opens Spotify.
 - The mouse pushes nearby characters aside.
-- **Tempo bob:** skeletons dance, the record turns, lights and boombox blink at the track's tempo (ReccoBeats; missing means 100 BPM). Paused or nothing playing: everything rests.
+- **Tempo bob:** your skeleton dances, the creatures hop in turns (one frame each), the record turns, lights and boombox blink at the track's tempo (ReccoBeats; missing means 100 BPM). Paused or nothing playing: everything rests.
 - It follows tempo only. **Never align motion to beats or playback position** (Spotify policy: no synchronising recordings with visuals; the loose bob is a known, accepted risk).
 - A visible pause button. `prefers-reduced-motion` starts the room still and turns off the mouse push.
 
@@ -49,7 +49,7 @@ Skeletons can be recoloured and redressed only from the layers in the sprite set
 ## 5. Build
 
 - Plain 2D canvas, no PixiJS and no new runtime dependency. Covers are `<img>` inside `<a>` over the canvas.
-- Units: **grid** (characters, lines, projection; pure and unit-tested), **room** (furniture as data drawn onto the grid), **sprites** (layered, tinted skeletons), **tempo** (BPM to animation step; pure and unit-tested), **overlay** (covers, logo, cards, inventory).
+- Units: **grid** (characters, lines, projection; pure and unit-tested), **room** (furniture as data drawn onto the grid), **sprites** (your layered, tinted skeleton and the creatures), **tempo** (BPM to animation step; pure and unit-tested), **overlay** (covers, logo, cards, inventory).
 - The block-letter title is stored as static text.
 - Tests: unit tests for the pure units and album ranking; Playwright with Spotify mocked for covers, links, keyboard, reduced motion and axe. John approves each failing test first.
 

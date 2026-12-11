@@ -8,7 +8,7 @@
 
 **Tech Stack:** Vite, TypeScript, Vitest, Playwright, axe. Plain Canvas 2D. No new dependency.
 
-**Spec:** `docs/superpowers/specs/2026-12-11-typed-room-design.md`. **Look reference:** `docs/mockups/2026-12-11-typed-room.html`.
+**Spec:** `docs/superpowers/specs/2026-12-11-typed-room-design.md`. **Look reference:** `docs/mockups/2026-12-11-typed-room-creatures.html`.
 
 **Not in this plan:** Spotify sign-in, live data, album ranking, ReccoBeats. They get their own plan. Until then "Connect Spotify" is disabled with "Coming soon".
 
@@ -19,7 +19,7 @@
 - Motion follows tempo only (default 100 BPM). Never align it to beats or playback position.
 - `prefers-reduced-motion` starts the room still and turns off the mouse push. A visible pause button.
 - Sprites: CC BY-SA 3.0 / GPL 3 with visible credit.
-- Colours: black, white and greys, except the skeletons and the covers.
+- Colours: black, white and greys, except your skeleton, the creatures and the covers.
 - No new runtime dependency. Never read or commit `.env`. No OpenRouter spend.
 - Tests never call Spotify or ReccoBeats.
 
@@ -31,12 +31,13 @@
 | `src/room/title.ts` | The block-letter title as static text |
 | `src/room/scene.ts` | Draws the room onto a grid |
 | `src/room/tempo.ts` | BPM and animation poses |
-| `src/room/skeleton.ts` | Layer compositing, tinting, drawing |
+| `src/room/skeleton.ts` | Layer compositing, tinting, sticker drawing for you and the creatures |
 | `src/room/render.ts` | Paints grid and skeletons on the canvas |
 | `src/ui/landing.ts` | The two doors |
 | `src/ui/demo.ts` | Mounts the room: canvas, covers, buttons, loop |
 | `src/ui/room.css` | Page, overlay, inventory and card styles |
-| `src/assets/lpc/` | 10 sprite sheets and `CREDITS.md` |
+| `src/assets/lpc/` | 3 sprite sheets and `CREDITS.md` |
+| `src/assets/weirdos/` | Creature sprites (already added) |
 
 ---
 
@@ -250,6 +251,11 @@ describe('buildScene', () => {
     expect(all(buildScene({ ...base, fans: ['Solo'] })).match(/┌/g)).toHaveLength(1);
     expect(all(buildScene({ ...base, fans: [] }))).not.toContain('┌');
   });
+  it('has room for four fan tags without any overwriting another', () => {
+    const fans = ['Kendrick Lamar', 'Frank Ocean', 'Hev Abi', 'Shanti Dope'];
+    const g = all(buildScene({ ...base, fans }));
+    for (const name of fans) expect(g).toContain(`│ ${name} │`);
+  });
   it('frames only the covers that exist', () => {
     expect(all(buildScene(base)).match(/╔═{13}╗/g)).toHaveLength(3);
     expect(all(buildScene({ ...base, covers: 0 }))).not.toMatch(/╔═{13}╗/);
@@ -278,7 +284,7 @@ import { createGrid, project, put, text, line, face, box, ellipse, type Grid } f
 import { TITLE } from './title';
 
 export type SceneInput = { names: string[]; fans: string[]; track: string | null; covers: number; step: number };
-export const FAN_SPOTS: [number, number][] = [[11, 19], [20, 12]];
+export const FAN_SPOTS: [number, number][] = [[10, 19], [16, 19], [20, 14], [20, 8]];
 const COVER_X = [3, 8.5, 14];
 
 export function coverAt(i: 0 | 1 | 2): [number, number] {
@@ -387,7 +393,7 @@ export function buildScene({ names, fans, track, covers, step }: SceneInput): Gr
 ```ts
 export function bpmFor(np: NowPlaying | null): number;      // 0 means rest
 export function stepMs(bpm: number): number;                // 4 steps per beat
-export function pose(step: number | null, actor: 0 | 1 | 2): { frame: number; hop: boolean };
+export function pose(step: number | null, actor: number): { frame: number; hop: boolean }; // 0 is you, 1-4 the fans
 ```
 
 - [ ] **Step 1: Stubs** returning `0`, `0`, `{ frame: -1, hop: false }`.
@@ -422,18 +428,21 @@ describe('stepMs', () => {
 
 describe('pose', () => {
   it('stands still when resting', () => {
-    for (const actor of [0, 1, 2] as const) expect(pose(null, actor)).toEqual({ frame: 0, hop: false });
+    for (const actor of [0, 1, 2, 3, 4]) expect(pose(null, actor)).toEqual({ frame: 0, hop: false });
   });
-  it('only uses the 7 sprite frames', () => {
-    for (let s = 0; s < 32; s++) for (const a of [0, 1, 2] as const) {
-      expect(pose(s, a).frame).toBeGreaterThanOrEqual(0);
-      expect(pose(s, a).frame).toBeLessThan(7);
+  it('dances your skeleton through the 7 frames while creatures keep their one', () => {
+    for (let s = 0; s < 32; s++) {
+      expect(pose(s, 0).frame).toBeGreaterThanOrEqual(0);
+      expect(pose(s, 0).frame).toBeLessThan(7);
+      for (const a of [1, 2, 3, 4]) expect(pose(s, a).frame).toBe(0);
     }
+    expect(new Set([0, 1, 2, 3, 4, 5, 6, 7].map((s) => pose(s, 0).frame)).size).toBe(7);
   });
-  it('hops you on every beat and the fans on alternate beats', () => {
-    expect([0, 4, 8].map((s) => pose(s, 0).hop)).toEqual([true, true, true]);
-    expect([0, 4, 8].map((s) => pose(s, 1).hop)).toEqual([true, false, true]);
-    expect([0, 4, 8].map((s) => pose(s, 2).hop)).toEqual([false, true, false]);
+  it('hops you on every beat and the fans in alternating pairs', () => {
+    const hops = (a: number) => [0, 4, 8].map((s) => pose(s, a).hop);
+    expect(hops(0)).toEqual([true, true, true]);
+    for (const a of [1, 3]) expect(hops(a)).toEqual([true, false, true]);
+    for (const a of [2, 4]) expect(hops(a)).toEqual([false, true, false]);
     expect(pose(1, 0).hop).toBe(false);
   });
 });
@@ -446,152 +455,74 @@ describe('pose', () => {
 import type { NowPlaying } from '../data/types';
 
 const FRAMES = [0, 1, 2, 3, 4, 5, 6, 5];
-const OFFSET = [0, 5, 3];
 
 export const bpmFor = (np: NowPlaying | null) => (!np?.isPlaying ? 0 : np.tempo && np.tempo > 0 ? np.tempo : 100);
 export const stepMs = (bpm: number) => 60000 / bpm / 4;
 
-export function pose(step: number | null, actor: 0 | 1 | 2) {
+export function pose(step: number | null, actor: number) {
   if (step === null) return { frame: 0, hop: false };
-  return { frame: FRAMES[(step + OFFSET[actor]) % 8], hop: step % 4 === 0 && (actor === 0 || (step >> 2) % 2 === actor - 1) };
+  return { frame: actor === 0 ? FRAMES[step % 8] : 0, hop: step % 4 === 0 && (actor === 0 || (step >> 2) % 2 === (actor - 1) % 2) };
 }
 ```
 
 - [ ] **Step 5: Run green**, commit `feat: tempo and poses`.
 
-### Task 4: Skeletons
+### Task 4: Your skeleton and the creatures
 
-**Files:** Create `src/assets/lpc/` (10 PNGs, `CREDITS.md`), `src/room/skeleton.ts`, `tests/unit/skeleton.test.ts`
+**Files:** Create `src/assets/lpc/` (3 PNGs, `CREDITS.md`), `src/room/skeleton.ts`, `tests/unit/skeleton.test.ts`
 
 **Produces:**
 
 ```ts
 export type RGB = [number, number, number];
 export type Look = { tint: RGB; layers: string[] };
-export const LOOKS: Look[];                                   // you, fan 1, fan 2
+export const YOU: Look;
+export const CREATURES: readonly ['ghost', 'cat', 'frog', 'raptor'];
 export function composite(layers: ArrayLike<number>[], tint: RGB): Map<number, RGB>; // key = pixel index
-export function loadSheets(): Promise<Map<string, HTMLImageElement>>;
-export function drawSkeleton(ctx: CanvasRenderingContext2D, sheets: Map<string, HTMLImageElement>, look: Look, frame: number, x: number, y: number): void; // x,y = feet
-```
-
-- [ ] **Step 1: Licence (John).** Open the page the zip came from and confirm the licence. If it isn't CC BY-SA 3.0, GPL 3 or OGA-BY 3.0, stop.
-- [ ] **Step 2: Copy the sheets** from `C:\Users\johns\Downloads\lpc_entry.zip` (`lpc_entry/png/spellcast/`) into `src/assets/lpc/`: `BODY_skeleton`, `HEAD_plate_armor_helmet`, `TORSO_plate_armor_arms_shoulders`, `HEAD_hair_blonde`, `TORSO_leather_armor_shirt_white`, `LEGS_pants_greenish`, `HEAD_robe_hood`, `TORSO_chain_armor_jacket_purple`, `LEGS_robe_skirt`, `FEET_shoes_brown`. Add `CREDITS.md`:
-
-```md
-Sprites from the Liberated Pixel Cup, by Johannes Sjölund (wulax) and contributors.
-Licence: CC BY-SA 3.0 / GPL 3. The game recolours the skeleton; recoloured sprites are shared under the same licence.
-Source: https://opengameart.org/node/11165
-```
-
-- [ ] **Step 3: Stubs**, then **failing tests**
-
-```ts
-import { describe, it, expect } from 'vitest';
-import { composite } from '../../src/room/skeleton';
-
-const px = (...p: [number, number, number, number][]) => p.flat();
-
-describe('composite', () => {
-  it('tints the body only, by its own brightness', () => {
-    const out = composite([px([255, 255, 255, 255]), px([0, 0, 0, 0])], [100, 200, 50]);
-    expect(out.get(0)).toEqual([120, 240, 60]);
-  });
-  it('lets clothing replace the body in its own colours', () => {
-    expect(composite([px([255, 255, 255, 255]), px([10, 90, 200, 255])], [100, 200, 50]).get(0)).toEqual([10, 90, 200]);
-  });
-  it('keeps dark pixels as an outline colour', () => {
-    expect(composite([px([0, 0, 0, 255])], [100, 200, 50]).get(0)).toEqual([18, 0, 26]);
-  });
-  it('skips transparent pixels', () => {
-    expect(composite([px([255, 255, 255, 0], [255, 255, 255, 110])], [1, 2, 3]).size).toBe(0);
-  });
-});
-```
-
-- [ ] **Step 4: Run red. Stop for John's OK.**
-- [ ] **Step 5: Implement** `src/room/skeleton.ts`
-
-```ts
-export type RGB = [number, number, number];
-export type Look = { tint: RGB; layers: string[] };
-
-// Layer order is body, feet, legs, torso, head.
-export const LOOKS: Look[] = [
-  { tint: [190, 90, 255], layers: ['BODY_skeleton', 'TORSO_plate_armor_arms_shoulders', 'HEAD_plate_armor_helmet'] },
-  { tint: [150, 255, 50], layers: ['BODY_skeleton', 'LEGS_pants_greenish', 'TORSO_leather_armor_shirt_white', 'HEAD_hair_blonde'] },
-  { tint: [255, 80, 170], layers: ['BODY_skeleton', 'FEET_shoes_brown', 'LEGS_robe_skirt', 'TORSO_chain_armor_jacket_purple', 'HEAD_robe_hood'] },
-];
-
-export function composite(layers: ArrayLike<number>[], tint: RGB): Map<number, RGB> {
-  const out = new Map<number, RGB>();
-  layers.forEach((p, layer) => {
-    for (let k = 0; k * 4 < p.length; k++) {
-      if (p[k * 4 + 3] <= 110) continue;
-      const l = (p[k * 4] * 0.3 + p[k * 4 + 1] * 0.59 + p[k * 4 + 2] * 0.11) / 255;
-      const colour: RGB = layer ? [p[k * 4], p[k * 4 + 1], p[k * 4 + 2]] : (tint.map((v) => Math.round(Math.min(255, v * (0.35 + l * 0.85)))) as RGB);
-      out.set(k, l < 0.2 ? [18, 0, 26] : colour);
-    }
-  });
-  return out;
-}
-
-const urls = import.meta.glob('../assets/lpc/*.png', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
-
-export async function loadSheets() {
-  const sheets = new Map<string, HTMLImageElement>();
-  await Promise.all(Object.entries(urls).map(async ([path, url]) => {
-    const img = new Image();
-    img.src = url;
-    await img.decode();
-    sheets.set(path.split('/').pop()!.replace('.png', ''), img);
-  }));
-  return sheets;
-}
-
-const cache = new Map<string, Map<number, RGB>>();
-const scratch = () => Object.assign(document.createElement('canvas'), { width: 64, height: 64 }).getContext('2d', { willReadFrequently: true })!;
-
-function pixels(sheets: Map<string, HTMLImageElement>, look: Look, frame: number) {
-  const key = `${look.tint}|${look.layers}|${frame}`;
-  let found = cache.get(key);
-  if (!found) {
-    const t = scratch();
-    found = composite(look.layers.map((n) => {
-      t.clearRect(0, 0, 64, 64);
-      t.drawImage(sheets.get(n)!, frame * 64, 128, 64, 64, 0, 0, 64, 64); // row 2 faces the viewer
-      return t.getImageData(0, 0, 64, 64).data;
-    }), look.tint);
-    cache.set(key, found);
+export function loadSheets(): Promise<Map<string, HTMLImageElement>>; // your layers and the creatures, by file name
+export function drawCreature(ctx: CanvasRenderingContext2D, img: HTMLImageElement, x: number, y: number): void; // x,y = feet
+// Thick white-then-black border, so the sprites stand out from the typed room.
+function sticker(ctx: CanvasRenderingContext2D, px: Map<number, RGB>, width: number, S: number, x0: number, y0: number) {
+  const at = (k: number) => [x0 + (k % width) * S, y0 + Math.floor(k / width) * S];
+  for (const [r, border] of [[2, '#000'], [1, '#fff']] as const) {
+    ctx.fillStyle = border;
+    for (const k of px.keys()) { const [a, b] = at(k); ctx.fillRect(a - r * S, b - r * S, S * (2 * r + 1), S * (2 * r + 1)); }
   }
-  return found;
+  for (const [k, colour] of px) { const [a, b] = at(k); ctx.fillStyle = `rgb(${colour})`; ctx.fillRect(a, b, S, S); }
 }
 
 export function drawSkeleton(ctx: CanvasRenderingContext2D, sheets: Map<string, HTMLImageElement>, look: Look, frame: number, x: number, y: number) {
   const S = 4, px = pixels(sheets, look, frame);
-  const at = (k: number) => [Math.round(x - 32 * S) + (k % 64) * S, Math.round(y - 62 * S) + (k >> 6) * S];
-  for (const [r, border] of [[2, '#000'], [1, '#fff']] as const) { // sticker border
-    ctx.fillStyle = border;
-    for (const k of px.keys()) { const [a, b] = at(k); ctx.fillRect(a - r * S, b - r * S, S * (2 * r + 1), S * (2 * r + 1)); }
-  }
+  const x0 = Math.round(x - 32 * S), y0 = Math.round(y - 62 * S);
+  sticker(ctx, px, 64, S, x0, y0);
   ctx.font = 'bold 6px Consolas, "Cascadia Mono", monospace';
-  for (const [k, colour] of px) {
-    const [a, b] = at(k), l = (colour[0] * 0.3 + colour[1] * 0.59 + colour[2] * 0.11) / 255;
-    ctx.fillStyle = `rgb(${colour})`;
-    ctx.fillRect(a, b, S, S);
-    if (l > 0.15) { ctx.fillStyle = l > 0.6 ? '#0006' : '#fff6'; ctx.fillText(l > 0.75 ? '@' : l > 0.45 ? '#' : '%', a, b); }
+  for (const [k, colour] of px) { // texture glyphs on the skeleton only
+    const l = (colour[0] * 0.3 + colour[1] * 0.59 + colour[2] * 0.11) / 255;
+    if (l > 0.15) { ctx.fillStyle = l > 0.6 ? '#0006' : '#fff6'; ctx.fillText(l > 0.75 ? '@' : l > 0.45 ? '#' : '%', x0 + (k % 64) * S, y0 + (k >> 6) * S); }
   }
+}
+
+export function drawCreature(ctx: CanvasRenderingContext2D, img: HTMLImageElement, x: number, y: number) {
+  const t = scratch();
+  t.drawImage(img, 0, 0);
+  const data = t.getImageData(0, 0, 32, 32).data, px = new Map<number, RGB>();
+  let low = 0;
+  for (let k = 0; k < 1024; k++) {
+    if (data[k * 4 + 3] <= 110) continue;
+    px.set(k, [data[k * 4], data[k * 4 + 1], data[k * 4 + 2]]);
+    low = Math.max(low, (k >> 5) + 1);
+  }
+  sticker(ctx, px, 32, 5, Math.round(x - 80), Math.round(y - low * 5));
 }
 ```
 
-- [ ] **Step 6: Run green**, commit `feat: tinted LPC skeletons`.
-
-**Roster:** `src/assets/weirdos/` holds extra creatures (see the spec). Tasks 4 to 10 use the three skeletons; if John casts a creature, plan its drawing before Task 5.
+- [ ] **Step 6: Run green**, commit `feat: your skeleton and the creatures`.
 
 ### Task 5: Landing, renderer and the demo room
 
 **Files:** Create `src/room/render.ts`, `src/ui/landing.ts`, `src/ui/demo.ts`, `src/ui/room.css`, `tests/e2e/helpers.ts`, `tests/e2e/demo.spec.ts`. Modify `src/main.ts`.
 
-**Consumes:** `buildScene`, `coverAt`, `FAN_SPOTS`, `project`, `CELL`, `pose`, `bpmFor`, `stepMs`, `LOOKS`, `loadSheets`, `drawSkeleton`.
+**Consumes:** `buildScene`, `coverAt`, `FAN_SPOTS`, `project`, `CELL`, `pose`, `bpmFor`, `stepMs`, `YOU`, `CREATURES`, `loadSheets`, `drawSkeleton`, `drawCreature`.
 
 **Produces:**
 
@@ -648,10 +579,10 @@ test('the demo room opens from the landing page with 3 linked covers and no Spot
 import { CELL, project, type Grid } from './grid';
 import { FAN_SPOTS } from './scene';
 import { pose } from './tempo';
-import { LOOKS, drawSkeleton } from './skeleton';
+import { YOU, CREATURES, drawSkeleton, drawCreature } from './skeleton';
 
 export type Pointer = { x: number; y: number } | null;
-const YOU: [number, number, number] = [3, 9, 3];
+const SOFA: [number, number, number] = [3, 9, 3];
 
 export function paint(ctx: CanvasRenderingContext2D, grid: Grid, sheets: Map<string, HTMLImageElement>, fans: number, step: number | null, pointer: Pointer) {
   ctx.textBaseline = 'top';
@@ -669,11 +600,12 @@ export function paint(ctx: CanvasRenderingContext2D, grid: Grid, sheets: Map<str
     ctx.fillText(ch, x, y);
     if (color === '#fff') ctx.fillText(ch, x + 0.8, y);
   });
-  const spots: [number, number, number?][] = [YOU, ...FAN_SPOTS.slice(0, fans)];
-  spots.forEach((spot, actor) => {
-    const [c, r] = project(...spot);
-    const { frame, hop } = pose(step, actor as 0 | 1 | 2);
-    drawSkeleton(ctx, sheets, LOOKS[actor], frame, c * CELL.w, r * CELL.h + 8 - (hop ? 8 : 0));
+  const at = (x: number, y: number, z = 0) => { const [c, r] = project(x, y, z); return [c * CELL.w, r * CELL.h + 8] as const; };
+  const you = pose(step, 0), [x, y] = at(...SOFA);
+  drawSkeleton(ctx, sheets, YOU, you.frame, x, y - (you.hop ? 8 : 0));
+  FAN_SPOTS.slice(0, fans).forEach((spot, n) => {
+    const [fx, fy] = at(...spot);
+    drawCreature(ctx, sheets.get(CREATURES[n])!, fx, fy - (pose(step, n + 1).hop ? 16 : 0));
   });
 }
 ```
@@ -692,19 +624,19 @@ export function mountLanding(el: HTMLElement) {
 import type { RoomModel } from '../data/types';
 import { CELL } from '../room/grid';
 import { buildScene, coverAt } from '../room/scene';
-import { loadSheets } from '../room/skeleton';
+import { loadSheets, CREATURES } from '../room/skeleton';
 import { bpmFor, stepMs } from '../room/tempo';
 import { paint } from '../room/render';
 
 export async function mountDemo(el: HTMLElement, model: RoomModel) {
-  const fans = model.artists.slice(0, 2).map((a) => a.name);
+  const fans = model.artists.slice(0, 4).map((a) => a.name);
   const albums = model.albums.slice(0, 3);
   el.innerHTML = `<h1 class="sr-only">${model.owner.isDemo ? "John's room" : 'Your room'}</h1>
     <div class="fit"><div class="stage"><canvas width="1120" height="980" role="img"></canvas></div></div>
-    <p class="credit">Skeleton and clothing sprites from the Liberated Pixel Cup by Johannes Sjölund (wulax) and contributors, CC BY-SA 3.0 / GPL 3, recoloured.</p>`;
+    <p class="credit">Skeleton and clothing sprites from the Liberated Pixel Cup by Johannes Sjölund (wulax) and contributors, CC BY-SA 3.0 / GPL 3, recoloured. Creatures: little weirdos by pebonius, CC0.</p>`;
   const canvas = el.querySelector('canvas')!;
   const stage = el.querySelector<HTMLElement>('.stage')!;
-  canvas.setAttribute('aria-label', `A room drawn in text, with dancing skeletons: you${fans.map((f) => `, a ${f} fan`).join('')}.`);
+  canvas.setAttribute('aria-label', `A room drawn in text. You are a dancing skeleton, joined by ${fans.map((f, i) => `a ${CREATURES[i]} (${f} fan)`).join(', ')}.`);
 
   albums.forEach((album, i) => {
     const [c, r] = coverAt(i as 0 | 1 | 2);
