@@ -585,6 +585,8 @@ export function drawSkeleton(ctx: CanvasRenderingContext2D, sheets: Map<string, 
 
 - [ ] **Step 6: Run green**, commit `feat: tinted LPC skeletons`.
 
+**Roster:** `src/assets/weirdos/` holds extra creatures (see the spec). Tasks 4 to 10 use the three skeletons; if John casts a creature, plan its drawing before Task 5.
+
 ### Task 5: Landing, renderer and the demo room
 
 **Files:** Create `src/room/render.ts`, `src/ui/landing.ts`, `src/ui/demo.ts`, `src/ui/room.css`, `tests/e2e/helpers.ts`, `tests/e2e/demo.spec.ts`. Modify `src/main.ts`.

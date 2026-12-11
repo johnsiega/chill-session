@@ -27,6 +27,8 @@ Skeletons can be recoloured and redressed only from the layers in the sprite set
 
 **Known weakness, accepted:** the typed couch, TV and boombox are harder to read than solid shapes. Improve them with fewer, larger strokes. Do not add furniture.
 
+**Roster (added by John, December 11):** besides the LPC skeletons, the creatures in `src/assets/weirdos/` (pebonius, CC0) can be room characters. They keep their own colours. Each is a single 32×32 frame, so they hop but don't dance. Head-only ones aren't room characters. Which character is which is still open.
+
 ## 3. Interaction and motion
 
 - **Landing:** "Peek at John's room" and "Connect Spotify".
