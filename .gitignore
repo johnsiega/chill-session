@@ -2,3 +2,9 @@
 node_modules/
 bakeoff/out/
 art/private-covers/
+.env.*
+!.env.example
+dist/
+test-results/
+playwright-report/
+art/out/
