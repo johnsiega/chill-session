@@ -15,6 +15,5 @@ Branch `phase-1`. Nothing has been pushed and there's no GitHub repo yet; ask Jo
 ## Next steps, in order
 **Gate 1 approved** (2026-12-11): `slot` with `angle` is on the 5 banners, the easel and the turntable; prompt v4 is finalized.
 
-1. Phase 2, per the plan (frontend-design for the tokens).
-
-Backup look if Phase 2 underwhelms: `docs/ideas/ascii-backup.md`.
+1. John reviews `docs/superpowers/specs/2026-12-11-typed-room-design.md` (look: `docs/mockups/2026-12-11-typed-room.html`).
+2. Write a new implementation plan from it (superpowers writing-plans). The old Phase 2 plan is stale.
