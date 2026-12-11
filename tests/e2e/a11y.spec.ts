@@ -19,3 +19,12 @@ test('the open album box has no serious or critical axe violations', async ({ pa
   await expect(page.locator('.releases a').first()).toBeVisible();
   expect(await serious(page)).toEqual([]);
 });
+
+test('the player with a song list has no serious or critical axe violations', async ({ page }) => {
+  await stubSpotify(page); await page.goto('/?room=me');
+  await page.locator('.fan').first().click();
+  await page.getByRole('button', { name: 'Load First Light into the player' }).click();
+  await expect(page.locator('.tracks button')).toHaveCount(3);
+  expect(await serious(page)).toEqual([]);
+});
+
