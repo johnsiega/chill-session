@@ -295,5 +295,167 @@
     "model": "black-forest-labs/flux-3-1-image",
     "cost": 0.015,
     "approved": false
+  },
+  {
+    "file": "art/out/rowdy/album-easel-1.png",
+    "kit": "rowdy",
+    "kind": "prop",
+    "promptVersion": "v4",
+    "model": "bytedance-seed/seedream-5-5",
+    "cost": 0.02,
+    "approved": false
+  },
+  {
+    "file": "art/out/rowdy/album-easel-2.png",
+    "kit": "rowdy",
+    "kind": "prop",
+    "promptVersion": "v4",
+    "model": "bytedance-seed/seedream-5-5",
+    "cost": 0.02,
+    "approved": false
+  },
+  {
+    "file": "art/out/rowdy/album-easel-3.png",
+    "kit": "rowdy",
+    "kind": "prop",
+    "promptVersion": "v4",
+    "model": "bytedance-seed/seedream-5-5",
+    "cost": 0.02,
+    "approved": false
+  },
+  {
+    "file": "art/out/rowdy/turntable-1.png",
+    "kit": "rowdy",
+    "kind": "prop",
+    "promptVersion": "v4",
+    "model": "bytedance-seed/seedream-5-5",
+    "cost": 0.02,
+    "approved": false
+  },
+  {
+    "file": "art/out/rowdy/turntable-2.png",
+    "kit": "rowdy",
+    "kind": "prop",
+    "promptVersion": "v4",
+    "model": "bytedance-seed/seedream-5-5",
+    "cost": 0.02,
+    "approved": false
+  },
+  {
+    "file": "art/out/rowdy/turntable-3.png",
+    "kit": "rowdy",
+    "kind": "prop",
+    "promptVersion": "v4",
+    "model": "bytedance-seed/seedream-5-5",
+    "cost": 0.02,
+    "approved": false
+  },
+  {
+    "file": "art/out/rowdy/couch-1.png",
+    "kit": "rowdy",
+    "kind": "prop",
+    "promptVersion": "v4",
+    "model": "bytedance-seed/seedream-5-5",
+    "cost": 0.02,
+    "approved": false
+  },
+  {
+    "file": "art/out/rowdy/couch-2.png",
+    "kit": "rowdy",
+    "kind": "prop",
+    "promptVersion": "v4",
+    "model": "bytedance-seed/seedream-5-5",
+    "cost": 0.02,
+    "approved": false
+  },
+  {
+    "file": "art/out/rowdy/couch-3.png",
+    "kit": "rowdy",
+    "kind": "prop",
+    "promptVersion": "v4",
+    "model": "bytedance-seed/seedream-5-5",
+    "cost": 0.02,
+    "approved": false
+  },
+  {
+    "file": "art/out/rowdy/amp-stack-1.png",
+    "kit": "rowdy",
+    "kind": "prop",
+    "promptVersion": "v4",
+    "model": "bytedance-seed/seedream-5-5",
+    "cost": 0.02,
+    "approved": false
+  },
+  {
+    "file": "art/out/rowdy/amp-stack-2.png",
+    "kit": "rowdy",
+    "kind": "prop",
+    "promptVersion": "v4",
+    "model": "bytedance-seed/seedream-5-5",
+    "cost": 0.02,
+    "approved": false
+  },
+  {
+    "file": "art/out/rowdy/amp-stack-3.png",
+    "kit": "rowdy",
+    "kind": "prop",
+    "promptVersion": "v4",
+    "model": "bytedance-seed/seedream-5-5",
+    "cost": 0.02,
+    "approved": false
+  },
+  {
+    "file": "art/out/rowdy/record-crate-1.png",
+    "kit": "rowdy",
+    "kind": "prop",
+    "promptVersion": "v4",
+    "model": "bytedance-seed/seedream-5-5",
+    "cost": 0.02,
+    "approved": false
+  },
+  {
+    "file": "art/out/rowdy/record-crate-2.png",
+    "kit": "rowdy",
+    "kind": "prop",
+    "promptVersion": "v4",
+    "model": "bytedance-seed/seedream-5-5",
+    "cost": 0.02,
+    "approved": false
+  },
+  {
+    "file": "art/out/rowdy/record-crate-3.png",
+    "kit": "rowdy",
+    "kind": "prop",
+    "promptVersion": "v4",
+    "model": "bytedance-seed/seedream-5-5",
+    "cost": 0.02,
+    "approved": false
+  },
+  {
+    "file": "art/out/rowdy/guitar-stand-1.png",
+    "kit": "rowdy",
+    "kind": "prop",
+    "promptVersion": "v4",
+    "model": "bytedance-seed/seedream-5-5",
+    "cost": 0.02,
+    "approved": false
+  },
+  {
+    "file": "art/out/rowdy/guitar-stand-2.png",
+    "kit": "rowdy",
+    "kind": "prop",
+    "promptVersion": "v4",
+    "model": "bytedance-seed/seedream-5-5",
+    "cost": 0.02,
+    "approved": false
+  },
+  {
+    "file": "art/out/rowdy/guitar-stand-3.png",
+    "kit": "rowdy",
+    "kind": "prop",
+    "promptVersion": "v4",
+    "model": "bytedance-seed/seedream-5-5",
+    "cost": 0.02,
+    "approved": false
   }
 ]
