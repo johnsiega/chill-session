@@ -10,7 +10,7 @@ const album = (id: string, name: string, type: string, date: string) => ({ id, n
 export const RELEASES = [album('al1', 'First Light', 'album', '2018-03-02'), album('al2', 'Second Wind', 'album', '2022-09-09'), album('sg1', 'Night Bus', 'single', '2023-01-20'), album('cp1', 'Best Of', 'compilation', '2024-01-01')];
 const track = (id: string, name: string, n: number, al?: ReturnType<typeof album>) => ({ id, name, track_number: n, duration_ms: 185_000, uri: `spotify:track:${id}`, artists: [ref], ...link('track', id), ...(al ? { album: al } : {}) });
 export const TRACKS = [track('tr1', 'Opening', 1), track('tr2', 'Halfway', 2), track('tr3', 'Closing', 3)];
-const TOP = [track('tt1', 'Hit One', 1, RELEASES[1]), track('tt2', 'Hit Two', 2, RELEASES[1]), track('tt3', 'Hit Three', 1, RELEASES[0]), track('tt4', 'Hit Four', 1, RELEASES[2])];
+const TOP = [track('tt1', 'Hit One', 1, RELEASES[1]), track('tt2', 'Hit Two', 2, RELEASES[1]), track('tt3', 'Hit Three', 1, RELEASES[0]), track('tt4', 'Hit Four', 1, RELEASES[2]), track('tt5', 'Hit Five', 1, RELEASES[3])];
 
 const fakeSdk = (mode: 'premium' | 'free') => `
 window.__sdk = { calls: [], player: null };
@@ -29,6 +29,7 @@ export type StubOptions = { signedIn?: boolean; expired?: boolean; refresh?: 'ok
 export async function stubSpotify(page: Page, o: StubOptions = {}) {
   await stubNetwork(page);
   const plays: { device: string | null; body: unknown }[] = [];
+  const searches: string[] = [];
   if (o.signedIn !== false) {
     // once per tab, so signing out sticks across reloads
     await page.addInitScript((expiresAt) => {
@@ -57,10 +58,16 @@ export async function stubSpotify(page: Page, o: StubOptions = {}) {
       ? r.fulfill({ json: { items: RELEASES.slice(2), next: null } })
       : r.fulfill({ json: { items: RELEASES.slice(0, 2), next: `${u.origin}${u.pathname}?include_groups=album,single&offset=2` } });
     if (/^\/albums\/[^/]+\/tracks$/.test(p)) return r.fulfill({ json: { items: TRACKS, next: null } });
+    if (p === '/search') {
+      searches.push(u.search);
+      return u.searchParams.get('type') === 'artist'
+        ? r.fulfill({ json: { artists: { items: [{ id: 'ar9', name: 'Gil Scott', genres: [], images: img('ar9'), ...link('artist', 'ar9') }], next: null } } })
+        : r.fulfill({ json: { albums: { items: [album('sr1', 'Search Result', 'album', '2020-01-01')], next: null } } });
+    }
     return r.fulfill({ status: 404, json: {} });
   });
   await page.route('https://sdk.scdn.co/spotify-player.js', (r) => r.fulfill({ contentType: 'text/javascript', body: fakeSdk(o.sdk ?? 'premium') }));
-  return { plays };
+  return { plays, searches };
 }
 
 /** Brings a release to the crate's front if needed, then loads it into the player. */

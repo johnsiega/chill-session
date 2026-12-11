@@ -74,10 +74,10 @@ describe('messageFor', () => {
 });
 
 describe('loadRoom', () => {
-  it('asks for the profile, top 5 artists, top 50 songs and now playing, and builds a live room', async () => {
+  it('asks for the profile, top 20 artists, top 50 songs and now playing, and builds a live room', async () => {
     const asked: string[] = [];
     const api = { get: async (p: string) => { asked.push(p); return p === '/me' ? { display_name: 'Ana' } : p.startsWith('/me/top') ? { items: [] } : null; }, all: async () => [], put: async () => {} } as unknown as Api;
     expect(await loadRoom(api)).toEqual({ owner: { displayName: 'Ana', isDemo: false }, kit: null, artists: [], albums: [], nowPlaying: null });
-    expect(asked.sort()).toEqual(['/me', '/me/player/currently-playing', '/me/top/artists?limit=5&time_range=medium_term', '/me/top/tracks?limit=50&time_range=medium_term']);
+    expect(asked.sort()).toEqual(['/me', '/me/player/currently-playing', '/me/top/artists?limit=20&time_range=medium_term', '/me/top/tracks?limit=50&time_range=medium_term']);
   });
 });

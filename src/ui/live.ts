@@ -4,7 +4,7 @@ import { tokenSource, signOut } from '../spotify/session';
 import { createPlayback } from '../spotify/playback';
 import { loadRoom } from '../data/load';
 import type { Release, RoomModel, Track } from '../data/types';
-import { toNowPlaying, toReleases, toTracks, type SAlbum, type STrack, type SNowPlaying } from '../data/live';
+import { toAlbumRefs, toArtistRefs, toNowPlaying, toReleases, toTracks, type SAlbum, type SArtist, type STrack, type SNowPlaying } from '../data/live';
 import { mountRoom } from './room';
 
 const home = (note?: string) => location.replace(import.meta.env.BASE_URL + (note ? `?note=${note}` : ''));
@@ -34,6 +34,10 @@ export async function mountLive(app: HTMLElement) {
     releases: (a) => guard(api.all<SAlbum>(`/artists/${a.id}/albums?include_groups=album,single&limit=10`)).then(toReleases),
     tracks: (r) => guard(api.all<STrack>(`/albums/${r.id}/tracks?limit=50`)).then(toTracks),
     playback: guarded,
+    search: {
+      artists: (q) => guard(api.get<{ artists: { items: SArtist[] } }>(`/search?type=artist&limit=10&q=${encodeURIComponent(q)}`)).then((b) => toArtistRefs(b?.artists.items ?? [])),
+      albums: (q) => guard(api.get<{ albums: { items: SAlbum[] } }>(`/search?type=album&limit=10&q=${encodeURIComponent(q)}`)).then((b) => toAlbumRefs(b?.albums.items ?? [])),
+    },
     signOut: () => { signOut(); home(); },
   });
   window.setInterval(() => {

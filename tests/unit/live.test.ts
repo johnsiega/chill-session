@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { toArtists, rankAlbums, toNowPlaying, toReleases, toTracks, type SAlbum, type STrack, type SArtist } from '../../src/data/live';
+import { toArtistRefs, toAlbumRefs, toArtists, rankAlbums, toNowPlaying, toReleases, toTracks, type SAlbum, type STrack, type SArtist } from '../../src/data/live';
 
 const ref = (id: string, name = id) => ({ id, name, external_urls: { spotify: `https://open.spotify.com/artist/${id}` } });
 const album = (id: string, over: Partial<SAlbum> = {}): SAlbum => ({ id, name: `Album ${id}`, album_type: 'album', release_date: '2020-01-01', images: [{ url: `https://i.scdn.co/image/${id}` }], external_urls: { spotify: `https://open.spotify.com/album/${id}` }, uri: `spotify:album:${id}`, artists: [ref('a1', 'One')], ...over });
@@ -7,12 +7,19 @@ const track = (id: string, al?: SAlbum, artistIds = ['a1']): STrack => ({ id, na
 const artist = (id: string): SArtist => ({ ...ref(id, `Artist ${id}`), genres: ['g'], images: [{ url: `https://i.scdn.co/image/${id}` }] });
 
 describe('toArtists', () => {
-  it('keeps the first 5 in rank order, with each artist’s names from the top tracks', () => {
+  it('keeps every artist in rank order, with each artist’s names from the top tracks', () => {
     const al = album('X');
     const out = toArtists(['a1', 'a2', 'a3', 'a4', 'a5', 'a6'].map(artist), [track('1', al, ['a2']), track('2', al, ['a1', 'a2'])]);
-    expect(out.map((a) => [a.id, a.rank])).toEqual([['a1', 1], ['a2', 2], ['a3', 3], ['a4', 4], ['a5', 5]]);
+    expect(out.map((a) => [a.id, a.rank])).toEqual([['a1', 1], ['a2', 2], ['a3', 3], ['a4', 4], ['a5', 5], ['a6', 6]]);
     expect(out[1].topTrackNames).toEqual(['Track 1', 'Track 2']);
     expect(out[0]).toMatchObject({ name: 'Artist a1', genres: ['g'], imageUrl: 'https://i.scdn.co/image/a1', spotifyUrl: 'https://open.spotify.com/artist/a1' });
+  });
+});
+
+describe('search results', () => {
+  it('keep only what the showcase stores, and skip albums without a cover', () => {
+    expect(toArtistRefs([artist('z1')])).toEqual([{ id: 'z1', name: 'Artist z1', spotifyUrl: 'https://open.spotify.com/artist/z1' }]);
+    expect(toAlbumRefs([album('y1'), album('y2', { images: [] })])).toEqual([{ id: 'y1', name: 'Album y1', imageUrl: 'https://i.scdn.co/image/y1', spotifyUrl: 'https://open.spotify.com/album/y1', artistNames: ['One'] }]);
   });
 });
 

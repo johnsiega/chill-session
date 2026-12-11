@@ -1,4 +1,4 @@
-import type { Artist, Release } from '../data/types';
+import type { ArtistRef, Release } from '../data/types';
 import type { Source } from './source';
 import type { CreatureId } from '../room/creatures';
 import { ApiError } from '../spotify/api';
@@ -33,7 +33,7 @@ export function mountPanel(layout: HTMLElement, source: Source, sheets: Map<stri
     source.tracks(r).then((ts) => { if (mine === picked) player.show(r, ts); }, (e) => { if (mine === picked) player.fail(e instanceof ApiError ? e.kind : 'failed'); });
   };
 
-  let current: Artist | null = null;
+  let current: ArtistRef | null = null;
   let ticket = 0; // a slow answer for an earlier artist must not overwrite a newer one
   let records: Release[] = [];
   let front = 0;
@@ -102,7 +102,7 @@ export function mountPanel(layout: HTMLElement, source: Source, sheets: Map<stri
     bringToFront(front + (e.key === 'ArrowDown' ? 1 : -1));
   });
 
-  async function open(a: Artist, creature: CreatureId) {
+  async function open(a: ArtistRef, creature: CreatureId) {
     current = a;
     const mine = ++ticket;
     layout.classList.add('open');
