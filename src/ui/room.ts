@@ -89,6 +89,7 @@ export async function mountRoom(el: HTMLElement, model: RoomModel, source: Sourc
       rug = next; say(); run();
     },
   };
-  source.playback?.onState((s) => handle.setNowPlaying(s ? { trackName: s.trackName, isPlaying: !s.paused } : null));
+  // A null state means playback left this browser; the 15 s check says what plays elsewhere.
+  source.playback?.onState((s) => { if (s) handle.setNowPlaying({ trackName: s.trackName, isPlaying: !s.paused }); });
   return handle;
 }

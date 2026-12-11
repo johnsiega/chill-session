@@ -19,7 +19,11 @@ export function mountPanel(layout: HTMLElement, source: Source) {
   attachFrame(box, '=#', '#');
   side.append(close, box);
   const player = mountPlayer(side, source.playback);
-  const pick = (r: Release) => source.tracks(r).then((ts) => player.show(r, ts), (e) => player.fail(e instanceof ApiError ? e.kind : 'failed'));
+  let picked = 0; // a slow answer for an earlier cover must not replace a newer one
+  const pick = (r: Release) => {
+    const mine = ++picked;
+    source.tracks(r).then((ts) => { if (mine === picked) player.show(r, ts); }, (e) => { if (mine === picked) player.fail(e instanceof ApiError ? e.kind : 'failed'); });
+  };
   layout.append(side);
 
   let current: Artist | null = null;

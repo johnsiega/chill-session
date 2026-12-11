@@ -20,6 +20,7 @@ export function mountPlayer(host: HTMLElement, playback: Playback | null) {
   let state: PlayState | null = null;
   let stateAt = 0;
   let problem: Problem | null = playback ? null : 'demo';
+  const locked = () => problem === 'premium' || problem === 'unsupported' || problem === 'demo';
   let toggle: HTMLButtonElement | null = null, progress: HTMLElement | null = null, note: HTMLElement | null = null;
   const buttons = new Map<string, HTMLButtonElement>();
 
@@ -33,9 +34,9 @@ export function mountPlayer(host: HTMLElement, playback: Playback | null) {
     const on = !!s && !s.paused;
     toggle!.textContent = on ? '[||]' : '[>]';
     toggle!.setAttribute('aria-label', on ? 'Pause' : 'Play');
-    toggle!.disabled = !s || problem !== null;
+    toggle!.disabled = !s || locked();
     progress!.textContent = s ? `${bar(position(s), s.duration)} ${clock(position(s))} / ${clock(s.duration)}` : '';
-    for (const [uri, b] of buttons) { b.disabled = problem !== null; if (s?.trackUri === uri) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }
+    for (const [uri, b] of buttons) { b.disabled = locked(); if (s?.trackUri === uri) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }
     note!.textContent = problem ? messageFor(problem) : '';
   }
 
@@ -63,6 +64,7 @@ export function mountPlayer(host: HTMLElement, playback: Playback | null) {
       const b = make('button', { type: 'button' });
       b.append(make('span', { textContent: `${String(t.number).padStart(2, '0')} ${t.name}` }), make('span', { className: 'len', textContent: clock(t.durationMs) }));
       b.addEventListener('click', () => {
+        if (!locked()) { problem = null; paint(); }
         playback?.play(r, t).catch((e) => { if (e instanceof ApiError && e.kind !== 'signed-out' && e.kind !== 'invite-only') { problem = e.kind; paint(); } });
       });
       buttons.set(t.uri, b);

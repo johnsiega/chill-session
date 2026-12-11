@@ -46,6 +46,15 @@ describe('createApi', () => {
     const fetchFn = vi.fn(async () => json(body, status));
     await expect(createApi(tokens(), fetchFn).get('/me')).rejects.toMatchObject({ kind });
   });
+  it('never calls a refused play command invite-only, which would sign you out', async () => {
+    const fetchFn = vi.fn(async () => json({ error: { status: 403, message: 'Restriction violated', reason: 'UNKNOWN' } }, 403));
+    await expect(createApi(tokens(), fetchFn).put('/me/player/play?device_id=d', {})).rejects.toMatchObject({ kind: 'failed' });
+  });
+  it('turns a network failure into failed', async () => {
+    const fetchFn = vi.fn(async () => { throw new TypeError('offline'); });
+    await expect(createApi(tokens(), fetchFn).get('/me')).rejects.toMatchObject({ kind: 'failed' });
+    await expect(createApi(tokens(async () => { throw new TypeError('offline'); }), vi.fn(async () => new Response(null, { status: 401 }))).get('/me')).rejects.toMatchObject({ kind: 'failed' });
+  });
   it('turns a refused refresh into signed-out', async () => {
     const fetchFn = vi.fn(async () => new Response(null, { status: 401 }));
     await expect(createApi(tokens(async () => { throw new SignedOut(); }), fetchFn).get('/me')).rejects.toMatchObject({ kind: 'signed-out' });

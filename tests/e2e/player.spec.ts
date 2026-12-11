@@ -63,3 +63,16 @@ test('a paused song stills the room and a playing one starts it, at the room’s
   await emit(page, halfway);
   await expect(page.getByRole('button', { name: 'Pause motion' })).toBeVisible();
 });
+
+test('a song Spotify refuses leaves you signed in and the player usable', async ({ page }) => {
+  await stubSpotify(page, { fail: { '/me/player/play': { status: 403, body: { error: { status: 403, reason: 'UNKNOWN' } } } } });
+  await page.goto('/?room=me');
+  await page.locator('.fan').first().click();
+  await page.getByRole('button', { name: 'Load First Light into the player' }).click();
+  const player = page.getByRole('region', { name: 'Player' });
+  await player.getByRole('button', { name: /02 Halfway/ }).click();
+  await expect(player).toContainText("Spotify didn't answer. Try again later.");
+  await expect(player.getByRole('button', { name: /01 Opening/ })).toBeEnabled();
+  await expect(page).toHaveURL(/room=me/);
+});
+
