@@ -54,7 +54,7 @@ Clicking an artist slides the room to the left. The right side fills with a red-
 | Dim | `#999999` | Secondary text (track lengths, credits) |
 
 - **Type:** the room's monospace stack (`Consolas, "Cascadia Mono", monospace`). No new fonts. Names bold; lengths and labels regular.
-- **Covers:** the real image, unaltered, in an `<a>` to Spotify, corners 4 px (8 px from 1024 px wide) as seen on screen. Frames go around covers, never over them.
+- **Covers:** the real image, unaltered, corners 4 px (8 px from 1024 px wide) as seen on screen. Frames go around covers, never over them. In the album box a cover is a button that loads the release into the player, and the release name under it is the link to Spotify. Everywhere else the cover itself links to Spotify.
 - **Player controls:** play/pause, and clicking a song in the list. The typed progress bar (`====------`) is information only, with no seeking (Spotify's recommendation for playing views). The player shows the Spotify logo; album and artist names link to Spotify.
 - **The room** keeps its look and motion; the rug shows whatever is playing.
 
@@ -104,6 +104,8 @@ Clicking an artist slides the room to the left. The right side fills with a red-
 | Signed out by Spotify (`invalid_grant`) | Back to the landing page: "Sign in again." |
 | App quota used up (429 with `reason: QUOTA_EXCEEDED`) | "Spotify's limit for this app is used up. Try again later." The room keeps what it loaded |
 | Fewer than 5 artists or 3 albums, or nothing playing | The room shows what exists; the rug says "nothing playing" |
+| Any other Spotify failure | "Spotify didn't answer. Try again later." |
+| The browser can't run Spotify's player (no Widevine) | In the player: "This browser can't play Spotify." |
 
 ## 8. Spotify rules this round depends on (checked December 11, 2026)
 
@@ -131,3 +133,4 @@ Clicking an artist slides the room to the left. The right side fills with a red-
 
 - **Tokens in `localStorage`** can be read by any script on the page. We load no third-party scripts except Spotify's SDK, and the page has no user-generated HTML.
 - **Spotify changes:** the personal tier and SDK rules changed twice this year. The plan's first task re-reads the SDK docs and the endpoint list.
+- **Not every browser can play:** the SDK needs Widevine. The Claude app's browser pane doesn't have it, so the real playback check happens in John's own Chrome.
