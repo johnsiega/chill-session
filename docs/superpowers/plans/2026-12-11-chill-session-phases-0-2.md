@@ -760,8 +760,11 @@ it('rejects an unknown asset id', () => {
 });
 
 it('rejects --tries that is not a whole number of at least 1', () => {
-  const r = run('--kit=rowdy', '--ids=mascot-idle', '--tries=0', '--dry-run');
-  expect(r.status).not.toBe(0);
+  for (const tries of ['0', '1.5', 'abc']) {
+    const r = run('--kit=rowdy', '--ids=mascot-idle', `--tries=${tries}`, '--dry-run');
+    expect(r.status).not.toBe(0);
+    expect(r.stderr).toMatch(/--tries/);
+  }
 });
 ```
 
