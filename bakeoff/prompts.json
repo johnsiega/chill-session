@@ -1,0 +1,40 @@
+{
+  "version": "v4",
+  "reference": "art/reference/mascot-canonical.png",
+  "style": "STYLE: Clean 2D cartoon in a modern rubber-hose style. Bold, uniform dark outlines. Simple cel shading: at most two tones per colour, plus one small soft highlight allowed on round shapes. No heavy airbrush, no texture, no glow, no photorealism, no 3D render look. Rounded, bouncy, exaggerated shapes.\nTONE: chaotic. Crowded, off-balance, slightly crooked compositions; things tilted, overlapping and mid-bounce; stickers, doodles and motion lines. Stickers and doodles are simple shapes (stars, hearts, bolts, skulls, squiggles), never words or letters. The chaos lives in WHAT is drawn, never in HOW it is drawn: outlines and shading rules never change.",
+  "characterLock": "CHARACTER LOCK: keep the identity from the reference image exactly: round purple head with two small horns, angry brows, mischievous open grin, skull hair clip, red star on the LEFT CHEEK (on the face, never the body), brow piercing, very long noodle arms and legs, PURE WHITE four-finger cartoon gloves, chunky blue boots.",
+  "view": "VIEW: isometric 3/4 view from the front-left, camera tilted down about 30 degrees. Whole subject visible, centred, nothing cropped.",
+  "background": "BACKGROUND: flat, solid, uniform light grey with no texture, no grain, no floor, no cast shadow, no scenery.",
+  "avoid": "AVOID: text, letters, logos, brand marks on clothes or shoes (no swooshes or stripes), album covers, watermarks, real people or celebrity likenesses, photorealism, soft shading, extra characters.",
+  "tests": [
+    {
+      "id": "sheet",
+      "usesCharacterLock": true,
+      "subject": "SUBJECT: the mascot standing alone in a relaxed neutral pose, body turned slightly to the viewer's left, arms hanging loosely at its sides, feet a little apart, cheeky grin. No furniture, no props, nothing else in the picture.",
+      "reference": "REFERENCE USE: the reference image is the approved look of this character. Keep its identity, proportions and shading style exactly; only the pose changes."
+    },
+    {
+      "id": "mascot",
+      "usesCharacterLock": true,
+      "subject": "SUBJECT: the mascot sitting slumped on a beat-up couch, both legs dangling over the front edge, throwing devil horns with both gloves raised, mid-laugh.",
+      "reference": "REFERENCE USE: the reference image is the approved look of this character. Keep its identity, proportions and shading style."
+    },
+    {
+      "id": "prop",
+      "usesCharacterLock": false,
+      "subject": "SUBJECT: an overflowing wooden record crate, vinyl sleeves spilling out (sleeves are plain solid colours with no artwork), stickers slapped crookedly on its sides. No characters.",
+      "reference": null
+    },
+    {
+      "id": "npc",
+      "usesCharacterLock": false,
+      "subject": "SUBJECT: an ORIGINAL superfan character drawn in the same rubber-hose style as the reference, but clearly a different character: teal round head, no horns, a spiky mohawk, noodle limbs, white four-finger gloves, sneakers. Jumping excitedly, holding up a blank handmade cardboard banner.",
+      "reference": "REFERENCE USE: the reference image only shows the design language and shading style (rubber-hose noodle limbs, white gloves, round head). Do NOT draw that character and do NOT copy its accessories: no skull clip, no star, no piercing, no horns."
+    }
+  ],
+  "anatomy": "ANATOMY: every character has EXACTLY two arms and two legs, each clearly attached to the body. No extra limbs.",
+  "kits": {
+    "rowdy": "KIT: Rowdy (rock, punk, metal, alt). Palette: black, toxic green, hot pink and the mascot's purple. Props feel like a garage-show green room: amp stacks, chains, safety pins, torn flyers with no words, skull stickers.",
+    "cozy-chaos": "KIT: Cozy Chaos (lo-fi, bedroom pop, indie, R&B). Palette: warm cream, peach, sage green and dusk purple. Props feel like a messy bedroom studio: tangled fairy lights, plants, piled cushions, mugs, a cassette deck."
+  }
+}
