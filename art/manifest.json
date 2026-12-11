@@ -457,5 +457,167 @@
     "model": "bytedance-seed/seedream-5-5",
     "cost": 0.02,
     "approved": false
+  },
+  {
+    "file": "art/out/rowdy/mini-fridge-1.png",
+    "kit": "rowdy",
+    "kind": "prop",
+    "promptVersion": "v4",
+    "model": "bytedance-seed/seedream-5-5",
+    "cost": 0.02,
+    "approved": false
+  },
+  {
+    "file": "art/out/rowdy/mini-fridge-2.png",
+    "kit": "rowdy",
+    "kind": "prop",
+    "promptVersion": "v4",
+    "model": "bytedance-seed/seedream-5-5",
+    "cost": 0.02,
+    "approved": false
+  },
+  {
+    "file": "art/out/rowdy/mini-fridge-3.png",
+    "kit": "rowdy",
+    "kind": "prop",
+    "promptVersion": "v4",
+    "model": "bytedance-seed/seedream-5-5",
+    "cost": 0.02,
+    "approved": false
+  },
+  {
+    "file": "art/out/rowdy/skull-lamp-1.png",
+    "kit": "rowdy",
+    "kind": "prop",
+    "promptVersion": "v4",
+    "model": "bytedance-seed/seedream-5-5",
+    "cost": 0.02,
+    "approved": false
+  },
+  {
+    "file": "art/out/rowdy/skull-lamp-2.png",
+    "kit": "rowdy",
+    "kind": "prop",
+    "promptVersion": "v4",
+    "model": "bytedance-seed/seedream-5-5",
+    "cost": 0.02,
+    "approved": false
+  },
+  {
+    "file": "art/out/rowdy/skull-lamp-3.png",
+    "kit": "rowdy",
+    "kind": "prop",
+    "promptVersion": "v4",
+    "model": "bytedance-seed/seedream-5-5",
+    "cost": 0.02,
+    "approved": false
+  },
+  {
+    "file": "art/out/rowdy/boot-cactus-1.png",
+    "kit": "rowdy",
+    "kind": "prop",
+    "promptVersion": "v4",
+    "model": "bytedance-seed/seedream-5-5",
+    "cost": 0.02,
+    "approved": false
+  },
+  {
+    "file": "art/out/rowdy/boot-cactus-2.png",
+    "kit": "rowdy",
+    "kind": "prop",
+    "promptVersion": "v4",
+    "model": "bytedance-seed/seedream-5-5",
+    "cost": 0.02,
+    "approved": false
+  },
+  {
+    "file": "art/out/rowdy/boot-cactus-3.png",
+    "kit": "rowdy",
+    "kind": "prop",
+    "promptVersion": "v4",
+    "model": "bytedance-seed/seedream-5-5",
+    "cost": 0.02,
+    "approved": false
+  },
+  {
+    "file": "art/out/rowdy/wall-flyers-1.png",
+    "kit": "rowdy",
+    "kind": "prop",
+    "promptVersion": "v4",
+    "model": "bytedance-seed/seedream-5-5",
+    "cost": 0.02,
+    "approved": false
+  },
+  {
+    "file": "art/out/rowdy/wall-flyers-2.png",
+    "kit": "rowdy",
+    "kind": "prop",
+    "promptVersion": "v4",
+    "model": "bytedance-seed/seedream-5-5",
+    "cost": 0.02,
+    "approved": false
+  },
+  {
+    "file": "art/out/rowdy/wall-flyers-3.png",
+    "kit": "rowdy",
+    "kind": "prop",
+    "promptVersion": "v4",
+    "model": "bytedance-seed/seedream-5-5",
+    "cost": 0.02,
+    "approved": false
+  },
+  {
+    "file": "art/out/rowdy/speaker-table-1.png",
+    "kit": "rowdy",
+    "kind": "prop",
+    "promptVersion": "v4",
+    "model": "bytedance-seed/seedream-5-5",
+    "cost": 0.02,
+    "approved": false
+  },
+  {
+    "file": "art/out/rowdy/speaker-table-2.png",
+    "kit": "rowdy",
+    "kind": "prop",
+    "promptVersion": "v4",
+    "model": "bytedance-seed/seedream-5-5",
+    "cost": 0.02,
+    "approved": false
+  },
+  {
+    "file": "art/out/rowdy/speaker-table-3.png",
+    "kit": "rowdy",
+    "kind": "prop",
+    "promptVersion": "v4",
+    "model": "bytedance-seed/seedream-5-5",
+    "cost": 0.02,
+    "approved": false
+  },
+  {
+    "file": "art/out/rowdy/beanbag-1.png",
+    "kit": "rowdy",
+    "kind": "prop",
+    "promptVersion": "v4",
+    "model": "bytedance-seed/seedream-5-5",
+    "cost": 0.02,
+    "approved": false
+  },
+  {
+    "file": "art/kits/rowdy/beanbag.png",
+    "kit": "rowdy",
+    "kind": "prop",
+    "promptVersion": "v4",
+    "model": "bytedance-seed/seedream-5-5",
+    "cost": 0.02,
+    "approved": true
+  },
+  {
+    "file": "art/out/rowdy/beanbag-3.png",
+    "kit": "rowdy",
+    "kind": "prop",
+    "promptVersion": "v4",
+    "model": "bytedance-seed/seedream-5-5",
+    "cost": 0.02,
+    "approved": false
   }
 ]
