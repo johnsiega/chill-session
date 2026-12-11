@@ -121,3 +121,13 @@ John's ranking: sheet-01, 04, 02, 03.
 - skull clip, piercing, star on the cheek and angry brows.
 
 **Status:** v4 plus the canonical reference is the production candidate, and the bake-off is closed. Total spend: about $0.82. Phase 1 confirms it on the first real kit; EPDA closes when John says "Prompt finalized".
+
+## Phase 1, Rowdy mascot poses (2026-12-11): v4, FLUX, $0.18 for 12 images
+
+The first production run, through `scripts/gen-asset.mjs`.
+
+- **Idle and doze: approved** (John picked `mascot-idle-1` and `mascot-doze-1`). Every try kept the character lock, and both cut out cleanly.
+- **Vibe a and b: all 6 tries unusable.** Each one surrounded the mascot with a cloud of doodles (skulls, stars, chains, squiggles). The cut-out can't separate them: one try lost a boot, another lost the character almost entirely.
+  - **Cause:** the TONE block asks for "stickers, doodles and motion lines", and the vibe subjects added "motion lines around the head". The idle and doze subjects ended with "Nothing else in the picture" and stayed clean.
+  - **Fix (Subject only, so the fixed blocks don't change):** the vibe subjects drop the motion lines and end with "The character alone on the empty background: no doodles, stickers, symbols or motion lines anywhere around it."
+  - **Lesson for every character asset:** the chaos lives in the pose and the props, never floating around a sprite that gets cut out.

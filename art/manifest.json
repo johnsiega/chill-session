@@ -1,1 +1,164 @@
-[]
+[
+  {
+    "file": "art/kits/rowdy/mascot-idle.png",
+    "kit": "rowdy",
+    "kind": "mascot",
+    "promptVersion": "v4",
+    "model": "black-forest-labs/flux-3-1-image",
+    "cost": 0.015,
+    "approved": true
+  },
+  {
+    "file": "art/out/rowdy/mascot-idle-2.png",
+    "kit": "rowdy",
+    "kind": "mascot",
+    "promptVersion": "v4",
+    "model": "black-forest-labs/flux-3-1-image",
+    "cost": 0.015,
+    "approved": false
+  },
+  {
+    "file": "art/out/rowdy/mascot-idle-3.png",
+    "kit": "rowdy",
+    "kind": "mascot",
+    "promptVersion": "v4",
+    "model": "black-forest-labs/flux-3-1-image",
+    "cost": 0.015,
+    "approved": false
+  },
+  {
+    "file": "art/out/rowdy/mascot-vibe-a-1.png",
+    "kit": "rowdy",
+    "kind": "mascot",
+    "promptVersion": "v4",
+    "model": "black-forest-labs/flux-3-1-image",
+    "cost": 0.015,
+    "approved": false
+  },
+  {
+    "file": "art/out/rowdy/mascot-vibe-a-2.png",
+    "kit": "rowdy",
+    "kind": "mascot",
+    "promptVersion": "v4",
+    "model": "black-forest-labs/flux-3-1-image",
+    "cost": 0.015,
+    "approved": false
+  },
+  {
+    "file": "art/out/rowdy/mascot-vibe-a-3.png",
+    "kit": "rowdy",
+    "kind": "mascot",
+    "promptVersion": "v4",
+    "model": "black-forest-labs/flux-3-1-image",
+    "cost": 0.015,
+    "approved": false
+  },
+  {
+    "file": "art/out/rowdy/mascot-vibe-b-1.png",
+    "kit": "rowdy",
+    "kind": "mascot",
+    "promptVersion": "v4",
+    "model": "black-forest-labs/flux-3-1-image",
+    "cost": 0.015,
+    "approved": false
+  },
+  {
+    "file": "art/out/rowdy/mascot-vibe-b-2.png",
+    "kit": "rowdy",
+    "kind": "mascot",
+    "promptVersion": "v4",
+    "model": "black-forest-labs/flux-3-1-image",
+    "cost": 0.015,
+    "approved": false
+  },
+  {
+    "file": "art/out/rowdy/mascot-vibe-b-3.png",
+    "kit": "rowdy",
+    "kind": "mascot",
+    "promptVersion": "v4",
+    "model": "black-forest-labs/flux-3-1-image",
+    "cost": 0.015,
+    "approved": false
+  },
+  {
+    "file": "art/kits/rowdy/mascot-doze.png",
+    "kit": "rowdy",
+    "kind": "mascot",
+    "promptVersion": "v4",
+    "model": "black-forest-labs/flux-3-1-image",
+    "cost": 0.015,
+    "approved": true
+  },
+  {
+    "file": "art/out/rowdy/mascot-doze-2.png",
+    "kit": "rowdy",
+    "kind": "mascot",
+    "promptVersion": "v4",
+    "model": "black-forest-labs/flux-3-1-image",
+    "cost": 0.015,
+    "approved": false
+  },
+  {
+    "file": "art/out/rowdy/mascot-doze-3.png",
+    "kit": "rowdy",
+    "kind": "mascot",
+    "promptVersion": "v4",
+    "model": "black-forest-labs/flux-3-1-image",
+    "cost": 0.015,
+    "approved": false
+  },
+  {
+    "file": "art/out/rowdy/mascot-vibe-a-4.png",
+    "kit": "rowdy",
+    "kind": "mascot",
+    "promptVersion": "v4",
+    "model": "black-forest-labs/flux-3-1-image",
+    "cost": 0.015,
+    "approved": false
+  },
+  {
+    "file": "art/out/rowdy/mascot-vibe-a-5.png",
+    "kit": "rowdy",
+    "kind": "mascot",
+    "promptVersion": "v4",
+    "model": "black-forest-labs/flux-3-1-image",
+    "cost": 0.015,
+    "approved": false
+  },
+  {
+    "file": "art/out/rowdy/mascot-vibe-a-6.png",
+    "kit": "rowdy",
+    "kind": "mascot",
+    "promptVersion": "v4",
+    "model": "black-forest-labs/flux-3-1-image",
+    "cost": 0.015,
+    "approved": false
+  },
+  {
+    "file": "art/out/rowdy/mascot-vibe-b-4.png",
+    "kit": "rowdy",
+    "kind": "mascot",
+    "promptVersion": "v4",
+    "model": "black-forest-labs/flux-3-1-image",
+    "cost": 0.015,
+    "approved": false
+  },
+  {
+    "file": "art/out/rowdy/mascot-vibe-b-5.png",
+    "kit": "rowdy",
+    "kind": "mascot",
+    "promptVersion": "v4",
+    "model": "black-forest-labs/flux-3-1-image",
+    "cost": 0.015,
+    "approved": false
+  },
+  {
+    "file": "art/out/rowdy/mascot-vibe-b-6.png",
+    "kit": "rowdy",
+    "kind": "mascot",
+    "promptVersion": "v4",
+    "model": "black-forest-labs/flux-3-1-image",
+    "cost": 0.015,
+    "approved": false
+  }
+]
