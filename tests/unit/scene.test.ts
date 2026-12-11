@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildScene, coverAt } from '../../src/room/scene';
+import { buildScene, coverAt, wallpaperRow } from '../../src/room/scene';
 import { rowText } from '../../src/room/grid';
 
 const base = { names: ['Kendrick Lamar', 'Frank Ocean'], fans: ['Kendrick Lamar', 'Frank Ocean'], track: 'Nights', covers: 3, step: 0 };
@@ -36,5 +36,16 @@ describe('buildScene', () => {
   it('is identical for the same step and different on the next', () => {
     expect(all(buildScene(base))).toBe(all(buildScene(base)));
     expect(all(buildScene({ ...base, step: 4 }))).not.toBe(all(buildScene(base)));
+  });
+});
+
+describe('wallpaperRow', () => {
+  const names = ['Kendrick Lamar', 'Hev Abi'];
+  it('matches the room’s own wallpaper from column 0', () => {
+    const old = (names.join('  ♪  ') + '  ♫  ').repeat(20);
+    expect(wallpaperRow(names, 14, 0, 140)).toBe(old.slice((14 * 7) % 30, ((14 * 7) % 30) + 140));
+  });
+  it('continues to the left of the room without a seam', () => {
+    expect(wallpaperRow(names, 11, -5, 5) + wallpaperRow(names, 11, 0, 9)).toBe(wallpaperRow(names, 11, -5, 14));
   });
 });

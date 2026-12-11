@@ -8,7 +8,7 @@ for (const width of [1600, 800, 390]) {
     await page.goto('/?room=demo');
     await expect(page.locator('a.cover')).toHaveCount(3);
     await expect.poll(async () => {
-      const room = (await page.locator('canvas').boundingBox())!;
+      const room = (await page.locator('canvas.room').boundingBox())!;
       const space = await page.evaluate(() => document.documentElement.clientWidth);
       return Math.abs(room.x - (space - room.x - room.width));
     }).toBeLessThan(1);

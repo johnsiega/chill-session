@@ -10,13 +10,20 @@ export function coverAt(i: 0 | 1 | 2): [number, number] {
   return [Math.round(c) - 6, Math.round(r) - 3];
 }
 
+/** One row of the name wallpaper, from any column, including negative ones left of the room. */
+export function wallpaperRow(names: string[], r: number, from: number, count: number): string {
+  const unit = names.join('  ♪  ') + '  ♫  ', L = unit.length, start = ((r * 7) % 30) + from;
+  let s = '';
+  for (let j = 0; j < count; j++) s += unit[(((start + j) % L) + L) % L];
+  return s;
+}
+
 export function buildScene({ names, fans, track, covers, step }: SceneInput): Grid {
   const g = createGrid();
   const beat = step >> 2;
 
   if (names.length) {
-    const row = (names.join('  ♪  ') + '  ♫  ').repeat(20);
-    for (let r = 11; r < g.h; r += 3) text(g, 0, r, row.slice((r * 7) % 30, ((r * 7) % 30) + g.w), '#3a3a3a');
+    for (let r = 11; r < g.h; r += 3) text(g, 0, r, wallpaperRow(names, r, 0, g.w), '#3a3a3a');
   }
   TITLE.forEach((t, i) => text(g, (g.w - t.length) >> 1, i + 1, t));
 

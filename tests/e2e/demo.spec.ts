@@ -11,7 +11,7 @@ test('the demo room opens from the landing page with 3 linked covers and no Spot
   await expect(page.getByRole('button', { name: /Connect Spotify/ })).toBeEnabled();
   await page.getByRole('link', { name: "Peek at John's room" }).click();
   await expect(page).toHaveURL(/\?room=demo$/);
-  await expect(page.locator('canvas')).toBeVisible();
+  await expect(page.locator('canvas.room')).toBeVisible();
   const links = page.locator('a.cover');
   await expect(links).toHaveCount(3);
   for (let i = 0; i < 3; i++) await expect(links.nth(i)).toHaveAttribute('href', snapshot.albums[i].spotifyUrl);

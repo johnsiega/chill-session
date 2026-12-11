@@ -1,13 +1,13 @@
 import { test, expect, type Page } from '@playwright/test';
 import { stubSpotify, ARTISTS } from './spotify';
 
-const roomAndSide = async (page: Page) => ({ room: (await page.locator('canvas').boundingBox())!, side: (await page.locator('.side').boundingBox())! });
+const roomAndSide = async (page: Page) => ({ room: (await page.locator('canvas.room').boundingBox())!, side: (await page.locator('.side').boundingBox())! });
 
 test('clicking a fan slides the room left and fills the album box: albums, then singles, from every page', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 900 });
   await stubSpotify(page);
   await page.goto('/?room=me');
-  const before = (await page.locator('canvas').boundingBox())!;
+  const before = (await page.locator('canvas.room').boundingBox())!;
   await page.locator('.fan').first().click();
   const box = page.getByRole('region', { name: 'Albums and singles' });
   await expect(box.getByRole('heading', { level: 2 })).toHaveText(ARTISTS[0].name);
@@ -30,7 +30,7 @@ test('Escape slides the room back, centred, and returns focus to the artist', as
   await expect(page.locator('.side')).toBeHidden();
   await expect(artist).toBeFocused();
   await expect.poll(async () => {
-    const room = (await page.locator('canvas').boundingBox())!, space = await page.evaluate(() => document.documentElement.clientWidth);
+    const room = (await page.locator('canvas.room').boundingBox())!, space = await page.evaluate(() => document.documentElement.clientWidth);
     return Math.abs(room.x - (space - room.x - room.width));
   }).toBeLessThan(1);
 });
