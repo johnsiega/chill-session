@@ -21,6 +21,7 @@ test('your top 5 start in the room as the first five creatures; the other 8 wait
 test('naming a roster creature after an artist moves the name, and it can then join the room', async ({ page }) => {
   await stubSpotify(page);
   await page.goto('/?room=me');
+  await page.locator('.fan').first().click(); // the panel is open, so Escape in the card must leave it
   const horseman = roster(page).getByRole('button', { name: 'Horseman', exact: true });
   await horseman.click();
   await expect(card(page).getByRole('heading', { name: 'Horseman' })).toBeVisible();
@@ -34,7 +35,7 @@ test('naming a roster creature after an artist moves the name, and it can then j
   await page.keyboard.press('Escape');
   await expect(card(page)).toBeHidden();
   await expect(page.locator('.showcase [data-creature="horseman"]')).toBeFocused();
-  await expect(page.locator('.side')).toBeHidden(); // Escape in a card doesn't touch the panel
+  await expect(page.locator('.side')).toBeVisible(); // Escape in a card doesn't touch the panel
 });
 
 test('search finds any artist on Spotify only when you press Search, and a full room says so', async ({ page }) => {

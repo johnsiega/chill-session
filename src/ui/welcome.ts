@@ -19,8 +19,11 @@ function lineFor(count: number, top: boolean) {
 
 export function playWelcome(scene: HTMLElement, room: Room, after: () => void) {
   const count = room.crewCount();
-  scene.querySelector('.welcome')?.remove();
+  const col = scene.parentElement!;
+  col.querySelectorAll('.welcome, .welcome-panel, .skip-intro').forEach((n) => n.remove());
+  // The light lives in the stage, under the wall covers; the words sit below the room. Nothing goes over a cover.
   const layer = make('div', { className: 'welcome' });
+  const panel = make('div', { className: 'welcome-panel' });
   const beam = make('pre', { className: 'beam', textContent: Array.from({ length: 48 }, (_, i) => ' '.repeat(i * 2) + '/  /  /  /  /  /  /  /').join('\n') });
   beam.setAttribute('aria-hidden', 'true');
   const line = make('p', { className: 'welcome-line' });
@@ -29,8 +32,11 @@ export function playWelcome(scene: HTMLElement, room: Room, after: () => void) {
   tour.setAttribute('role', 'dialog');
   tour.setAttribute('aria-label', 'Welcome');
   const skipNow = make('button', { type: 'button', className: 'skip-intro', textContent: 'Skip' });
-  layer.append(beam, line, tour, skipNow);
-  scene.append(layer);
+  layer.append(beam);
+  panel.append(line, tour);
+  scene.querySelector('.stage')!.append(layer);
+  scene.after(panel);
+  col.querySelector('.bar')!.append(skipNow);
   room.reveal(0);
   const timers: number[] = [];
   const later = (ms: number, f: () => void) => timers.push(window.setTimeout(f, ms));
@@ -49,15 +55,19 @@ export function playWelcome(scene: HTMLElement, room: Room, after: () => void) {
     const skip = make('button', { type: 'button', textContent: 'Skip' });
     skip.addEventListener('click', end);
     tour.replaceChildren(make('p', { textContent: CARDS[n] }), next, skip);
-    next.focus();
+    next.focus({ preventScroll: true });
+    tour.scrollIntoView({ block: 'end' }); // as much of the room as fits stays above the card
   }
   function end() {
     timers.forEach(clearTimeout);
     layer.remove();
+    panel.remove();
+    skipNow.remove();
     room.reveal(null);
     localStorage.setItem(KEY, '1');
     after();
   }
   skipNow.addEventListener('click', end);
-  skipNow.focus();
+  window.scrollTo(0, 0); // a replay is clicked from below the room; Skip is up here
+  skipNow.focus({ preventScroll: true });
 }
