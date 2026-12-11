@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chill Session: walkthrough mock</title>
+<!-- A mock, not the app. Open it through the dev server: it borrows the room art from /src.
+     Direction: the typed room John chose. Black, monospace and the name wallpaper are its identity.
+     The star-shaped light is John's own sample, so it is the one glow on the page and only on the welcome.
+     Motion: the welcome and tour run rarely, so they may perform; everything used often is quick or instant. -->
+<style>
+  :root { --out: cubic-bezier(0.23, 1, 0.32, 1); --move: cubic-bezier(0.77, 0, 0.175, 1); --drawer: cubic-bezier(0.32, 0.72, 0, 1); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #000; color: #fff; font: 18px/1.5 Consolas, "Cascadia Mono", monospace; min-height: 100vh; }
+  #wall { position: fixed; inset: 0; overflow: hidden; margin: 0; color: #333; white-space: pre; font: bold 14px/42px Consolas, monospace; z-index: -1; user-select: none; }
+  button { font: inherit; color: #fff; background: #000; border: 2px solid #fff; min-height: 48px; padding: 0.35rem 1.1rem; cursor: pointer; transition: transform 160ms var(--out); }
+  button:active { transform: scale(0.97); }
+  button:focus-visible, a:focus-visible { outline: 3px dashed #fff; outline-offset: 3px; }
+  @media (hover: hover) and (pointer: fine) { button:not(.cover):not(.fan):hover { background: #fff; color: #000; } }
+  a { color: #fff; }
+  .primary { background: #fff; color: #000; font-weight: bold; }
+  canvas { image-rendering: pixelated; }
+  pre.title { margin: 0; background: #000; padding: 4px 12px; font: bold clamp(6px, 0.72vw, 14px)/1.1 Consolas, monospace; }
+  .logo { background: #000; padding: 8px 12px; }
+
+  .bar { position: fixed; top: 8px; right: 8px; display: flex; gap: 8px; z-index: 20; }
+  .bar button { min-height: 44px; font-size: 14px; }
+
+  /* landing (as approved) */
+  .landing { min-height: 100vh; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 3vw; padding: 16px 16px 140px; }
+  .pitch { display: flex; flex-direction: column; align-items: center; gap: 24px; }
+  .say { color: #ffd25a; background: #000; padding: 4px 16px; font-size: clamp(20px, 2vw, 34px); font-weight: bold; margin: 0; text-align: center; }
+  .row { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; align-items: center; }
+  .landing .room { width: min(100%, 52vw, 108vh); min-width: min(100%, 340px); }
+
+  /* welcome */
+  .welcome { position: relative; min-height: 100vh; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 2vh; padding: 3vh 16px 140px; }
+  .welcome > canvas.burst { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .welcome > :not(.burst) { position: relative; }
+  .welcome pre.title { background: none; font-size: clamp(9px, 1.5vw, 24px); text-shadow: 0 0 0 #000, 3px 3px 0 #000; }
+  .stagebox { flex: 1; display: flex; align-items: center; justify-content: center; gap: 2vw; flex-wrap: wrap; align-content: center; }
+  figure { margin: 0; display: grid; justify-items: center; gap: 10px; }
+  .who { position: relative; }
+  .who canvas { display: block; width: 100%; height: 100%; }
+  .who .shadow { position: absolute; inset: 0; transition: opacity 400ms var(--out); }
+  .solo .who { width: min(50vh, 78vw); height: min(50vh, 78vw); }
+  .five .who { width: clamp(96px, 14vw, 240px); height: clamp(96px, 14vw, 240px); }
+  figcaption { background: #000; border: 2px solid #fff; padding: 4px 14px; font-weight: bold; }
+  .solo figcaption { font-size: clamp(24px, 3vw, 44px); }
+  .solo figcaption, .lit .shadow { transition: opacity 400ms var(--out), transform 400ms var(--out); }
+  .solo:not(.lit) figcaption { opacity: 0; transform: translateY(8px); }
+  .lit .who .shadow { opacity: 0; }
+  .solo:not(.lit) .who > canvas:not(.shadow) { opacity: 0; }
+  .solo .who > canvas { transition: opacity 400ms var(--out); }
+  .enter { animation: enter 350ms var(--out) both; animation-delay: var(--d, 0ms); }
+  @keyframes enter { from { opacity: 0; transform: translateY(10px) scale(0.95); } }
+
+  /* room and panel */
+  .app { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 100vh; }
+  .left { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 12px 12px 150px; }
+  .left .room { width: min(100%, 1120px, 100vh); }
+  .app.open { grid-template-columns: minmax(0, 11fr) minmax(0, 10fr); }
+  .panel { background: #000; border-left: 2px solid #ff3b30; padding: 70px 24px 16px; display: flex; flex-direction: column; gap: 14px; position: sticky; top: 0; height: 100vh; overflow: hidden; }
+  .panel.slide { animation: slide 300ms var(--drawer) both; }
+  @keyframes slide { from { transform: translateX(40px); opacity: 0; } }
+  .head { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .head h2 { margin: 0 auto 0 0; font-size: clamp(30px, 2.6vw, 46px); }
+  .head h2 a { color: #ff3b30; }
+  .head canvas { width: 84px; height: 84px; }
+  .tabs { display: flex; gap: 10px; }
+  .tabs button { border-color: #ff3b30; color: #ff3b30; } .tabs button[aria-pressed="true"] { background: #ff3b30; color: #000; }
+  .cratebox { position: relative; flex: 1; min-height: 0; }
+  .spines { list-style: none; margin: 0; padding: 0; height: 100%; overflow-y: auto; }
+  .spines button { width: 100%; display: flex; white-space: nowrap; border: 0; padding: 0; min-height: 64px; align-items: center; text-align: left; font-size: clamp(22px, 1.9vw, 32px); transition: padding 150ms var(--out); }
+  .spines .fill { flex: 1; min-width: 0; overflow: hidden; color: #999; }
+  .spines .y { color: #999; }
+  .spines button.up, .spines button:hover { background: #000; color: #ff3b30; padding-left: 1.5rem; }
+  .peek { position: absolute; right: 8px; width: min(300px, 60%); pointer-events: none; background: #000; border: 2px solid #ff3b30; padding: 14px; text-align: center; font-weight: bold; font-size: 24px; opacity: 0; transform: translateY(6px) scale(0.97); transition: opacity 150ms var(--out), transform 150ms var(--out); }
+  .peek.on { opacity: 1; transform: none; }
+  .peek canvas { width: 100%; display: block; margin-bottom: 8px; }
+  .now { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+  .art { display: grid; place-items: center; text-align: center; border-radius: 8px; font-weight: bold; line-height: 1.2; padding: 6px; aspect-ratio: 1; }
+  .now { flex-direction: row; justify-content: center; gap: 24px; }
+  .now .art { width: min(32vh, 44%); flex: none; font-size: 22px; }
+  .now > div:last-child { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; text-align: left; min-width: 0; }
+  .now strong { font-size: clamp(24px, 2.2vw, 36px); line-height: 1.2; }
+  .controls { display: flex; gap: 16px; align-items: center; white-space: pre; flex-wrap: wrap; }
+  .controls button { min-width: 88px; min-height: 64px; font-size: 24px; }
+  .tracks { list-style: none; margin: 0; padding: 0; flex: 1; min-height: 120px; overflow-y: auto; }
+  .tracks button { width: 100%; display: flex; justify-content: space-between; gap: 12px; text-align: left; border: 0; border-bottom: 2px solid #333; font-size: clamp(20px, 1.6vw, 26px); min-height: 56px; }
+  .tracks button[aria-current="true"] { background: #fff; color: #000; }
+
+  .room { position: relative; }
+  .room > canvas { width: 100%; height: auto; display: block; }
+  .cover { position: absolute; width: 9.4%; min-height: 0; padding: 0; border: 0; border-radius: 8px; }
+  .cover .art { width: 100%; font-size: clamp(8px, 0.8vw, 14px); }
+  .tags { position: absolute; display: flex; flex-direction: column; width: 12%; text-align: center; font-size: clamp(11px, 0.65vw, 13px); line-height: 1.5; }
+  .tags a, .tags button { all: unset; cursor: pointer; color: #ccc; background: #000; }
+  .hang { animation: enter 450ms var(--out) both; animation-delay: var(--d, 0ms); }
+  .fan { position: absolute; width: 9%; height: 12%; min-height: 0; padding: 0; background: transparent; border: 0; }
+  .shelf { display: none; }
+  .roster { background: #000; border: 2px solid #fff; padding: 14px; text-align: center; width: 100%; max-width: 900px; }
+  .roster h2 { margin: 0 0 8px; font-size: 22px; }
+  .roster button { display: grid; justify-items: center; min-width: 100px; font-size: 15px; }
+  .roster canvas { width: 72px; height: 72px; }
+
+  /* the guide: driver.js popover restyled, our own cursor, and the mock's controls */
+  .driver-popover.typed { background: #000; color: #fff; border: 2px solid #fff; border-radius: 0; box-shadow: none; max-width: 340px; padding: 16px 18px; }
+  .driver-popover.typed * { font-family: Consolas, "Cascadia Mono", monospace; }
+  .driver-popover.typed .driver-popover-description { font-size: 20px; line-height: 1.45; }
+  .driver-popover.typed .driver-popover-arrow { display: none; }
+  #cursor { position: fixed; left: 0; top: 0; width: 40px; height: 48px; z-index: 2147483647; pointer-events: none; translate: -6px -4px; }
+  #cursor[hidden] { display: none; }
+  #caption { position: fixed; left: 24px; bottom: 76px; max-width: min(520px, calc(100% - 48px)); margin: 0; background: #000; border: 2px solid #fff; padding: 12px 18px; font-size: 20px; z-index: 30; }
+  #caption:empty { display: none; }
+  #transport { position: fixed; left: 8px; bottom: 8px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; z-index: 2147483646; pointer-events: auto !important; max-width: calc(100% - 16px); }
+  #transport * { pointer-events: auto !important; }
+  #transport button { min-height: 44px; font-size: 14px; border-color: #666; background: #000; }
+  #transport output { background: #000; color: #ccc; font-size: 14px; padding: 0 8px; }
+
+  @media (max-width: 999px) {
+    .app.open { grid-template-columns: minmax(0, 1fr); }
+    .app.open .left { padding-bottom: 12px; }
+    .bar { position: absolute; }
+    .panel { position: static; height: auto; border-left: 0; border-top: 2px solid #ff3b30; padding: 16px 12px 150px; }
+    .spines { height: auto; } .tracks { overflow: visible; }
+    .left { padding-top: 64px; } .welcome { padding-top: 64px; }
+    .room .cover, .room .tags { display: none; }
+    .shelf { display: flex; gap: 12px; justify-content: center; }
+    .shelf figure { width: 104px; gap: 0; background: #000; }
+    .shelf .cover { position: static; width: 104px; }
+    .shelf .cover .art { width: 104px; font-size: 13px; }
+    .shelf a, .shelf button:not(.cover) { display: grid; place-items: center; min-height: 44px; border: 0; background: none; color: #ccc; font-size: 14px; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<pre id="wall" aria-hidden="true"></pre>
+<main></main>
+<p id="caption" aria-live="polite"></p>
+<svg id="cursor" viewBox="0 0 10 12" aria-hidden="true" shape-rendering="crispEdges" hidden>
+  <path fill="#fff" stroke="#000" stroke-width="0.6" d="M1 1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H6v1h1v2H5v-1H4V9H3v1H1z"/>
+</svg>
+<nav id="transport" aria-label="Walkthrough controls (not part of the app)">
+  <button type="button" data-do="replay">Replay</button><button type="button" data-do="back">Back</button>
+  <button type="button" data-do="play">Pause</button><button type="button" data-do="next">Next</button><output></output>
+</nav>
+<script type="module">
+import { driver } from 'driver.js';
+import 'driver.js/dist/driver.css';
+import { Ripple } from 'mouse-animations';
+import { buildScene, coverAt, wallpaperRow, FAN_SPOTS } from '/src/room/scene.ts';
+import { CELL, project } from '/src/room/grid.ts';
+import { loadSheets, drawSkeleton, drawCreature, YOU } from '/src/room/skeleton.ts';
+import { TITLE } from '/src/room/title.ts';
+import { drawVinyl, VINYL } from '/src/ui/vinyl.ts';
+
+const sheets = await loadSheets();
+const main = document.querySelector('main'), caption = document.querySelector('#caption');
+const cursor = document.querySelector('#cursor');
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const CREW = [['ghost', 'Kendrick Lamar'], ['cat', 'Hev Abi'], ['frog', 'Future'], ['raptor', 'Isaiah Rashad'], ['gelatine', 'Oasis']];
+const TOP5 = [
+  '████████╗ ██████╗ ██████╗     ███████╗',
+  '╚══██╔══╝██╔═══██╗██╔══██╗    ██╔════╝',
+  '   ██║   ██║   ██║██████╔╝    ███████╗',
+  '   ██║   ██║   ██║██╔═══╝     ╚════██║',
+  '   ██║   ╚██████╔╝██║         ███████║',
+  '   ╚═╝    ╚═════╝ ╚═╝         ╚══════╝',
+].join('\n');
+// Placeholder squares stand in for Spotify cover art. The app shows the real covers, untouched.
+const COLORS = ['#7a2230', '#1f4e79', '#4d5d23', '#5b3a78', '#7d4a12', '#1d5f5a', '#6b1f5e', '#444'];
+const RECORDS = {
+  'Oasis': ['Definitely Maybe|1994', '(What\'s the Story) Morning Glory?|1995', 'Be Here Now|1997', 'Standing on the Shoulder of Giants|2000', 'Heathen Chemistry|2002', 'Don\'t Believe the Truth|2005', 'Dig Out Your Soul|2008', 'Knebworth 1996|2021'],
+  'Kendrick Lamar': ['Section.80|2011', 'good kid, m.A.A.d city|2012', 'To Pimp a Butterfly|2015', 'DAMN.|2017', 'GNX|2024'],
+  'Billy Joel': ['Piano Man|1973', 'The Stranger|1977', '52nd Street|1978'],
+};
+const SONGS = {
+  '(What\'s the Story) Morning Glory?': ['Hello', 'Roll With It', 'Wonderwall', 'Don\'t Look Back in Anger', 'Hey Now!', 'Some Might Say', 'Cast No Shadow', 'She\'s Electric', 'Morning Glory', 'Champagne Supernova'],
+  'DAMN.': ['BLOOD.', 'DNA.', 'YAH.', 'ELEMENT.', 'FEEL.', 'LOYALTY.', 'PRIDE.', 'HUMBLE.', 'LUST.', 'LOVE.'],
+};
+const WALL = [['Kendrick Lamar', 3], ['Oasis', 1], ['Billy Joel', 1]];
+
+let state = { view: 'landing' }, moving = !still;
+
+const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+const btn = (text, onclick, className = '') => el('button', { type: 'button', textContent: text, onclick, className });
+const spotify = (textContent) => el('a', { href: 'https://open.spotify.com', textContent });
+const logo = () => el('img', { className: 'logo', src: '/src/assets/spotify/logo-white.svg', alt: 'Spotify', width: 128 });
+const titlePre = (text, label) => el('pre', { className: 'title', textContent: text, role: 'img', ariaLabel: label });
+const creature = (id, white = false) => {
+  const c = el('canvas', { width: 108, height: 108 }), ctx = c.getContext('2d');
+  if (!white) { drawCreature(ctx, sheets.get(id), 54, 102); return c; }
+  // the same spot drawCreature uses: three pixels per sprite pixel, standing on the lowest row
+  const probe = el('canvas', { width: 32, height: 32 }).getContext('2d', { willReadFrequently: true });
+  probe.drawImage(sheets.get(id), 0, 0);
+  const px = probe.getImageData(0, 0, 32, 32).data;
+  let low = 0;
+  ctx.fillStyle = '#fff';
+  for (let k = 0; k < 1024; k++) if (px[k * 4 + 3] > 110) { ctx.fillRect(6 + (k % 32) * 3, (k >> 5) * 3, 3, 3); low = (k >> 5) + 1; }
+  const shifted = el('canvas', { width: 108, height: 108, className: 'shadow' });
+  shifted.getContext('2d').drawImage(c, 0, 102 - low * 3);
+  return shifted;
+};
+const recordsOf = (artist) => (RECORDS[artist] ?? [1, 2, 3, 4].map((i) => `Record ${i}|2020`)).map((r) => r.split('|'));
+const art = (i, label) => el('div', { className: 'art', textContent: label, style: `background:${COLORS[i % COLORS.length]}` });
+const set = (patch) => { state = { ...state, ...patch }; render(); };
+
+/* ---------- the light John sampled: stepped star-shaped bands, drawn small and scaled up ---------- */
+const BANDS = ['#a9c9dc', '#98bbd0', '#86abc2', '#7299b2', '#5d8098', '#4a6678', '#42545e', '#3a4a4e', '#324142', '#273536', '#1d2a2b', '#142021'];
+let burst = null, breath = 0;
+function paintBurst() {
+  if (!burst?.isConnected) return;
+  const w = Math.ceil(innerWidth / 6), h = Math.ceil(innerHeight / 6);
+  if (burst.width !== w || burst.height !== h) Object.assign(burst, { width: w, height: h });
+  const ctx = burst.getContext('2d'), step = Math.hypot(w, h) / 2 / BANDS.length, shift = Math.sin(breath) * step * 0.35;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const dx = x - w / 2, dy = y - h * 0.52, r = Math.hypot(dx, dy) * (1 - 0.13 * Math.cos(8 * Math.atan2(dy, dx)));
+    ctx.fillStyle = BANDS[Math.max(0, Math.min(BANDS.length - 1, Math.floor((r + shift) / step)))];
+    ctx.fillRect(x, y, 1, 1);
+  }
+}
+setInterval(() => { if (moving && burst?.isConnected) { breath += 0.15; paintBurst(); } }, 120);
+
+/* ---------- screens ---------- */
+function room({ covers = false, hang = false } = {}) {
+  const TOP = 7; // the rows above hold only the title, which the page types itself
+  const grid = buildScene({ names: [], fans: CREW.map((c) => c[1]), track: state.song != null ? songsOf(state.panel)[state.song] : null, covers: 3, step: 1 });
+  const canvas = el('canvas', { width: grid.w * CELL.w, height: (grid.h - TOP) * CELL.h }), ctx = canvas.getContext('2d');
+  ctx.textBaseline = 'top';
+  ctx.font = 'bold 14px Consolas, monospace';
+  ctx.translate(0, -TOP * CELL.h);
+  ctx.fillStyle = '#000';
+  ctx.beginPath();
+  [[0, 0, 18], [20, 0, 18], [20, 0, 0], [20, 20, 0], [0, 20, 0], [0, 20, 18]].forEach((p, i) => { const [c, r] = project(...p); ctx[i ? 'lineTo' : 'moveTo'](c * CELL.w, r * CELL.h); });
+  ctx.fill();
+  grid.cells.forEach(({ ch, color }, n) => {
+    const row = Math.floor(n / grid.w);
+    if (ch === ' ' || row < TOP) return;
+    ctx.fillStyle = color;
+    ctx.fillText(ch, (n % grid.w) * CELL.w, row * CELL.h);
+  });
+  const at = (spot) => { const [c, r] = project(...spot); return [c * CELL.w, r * CELL.h + 8]; };
+  drawSkeleton(ctx, sheets, YOU, 0, ...at([3, 9, 3]));
+  FAN_SPOTS.forEach((spot, n) => drawCreature(ctx, sheets.get(CREW[n][0]), ...at(spot)));
+  const box = el('div', { className: 'room' }, canvas);
+  const pct = (px, total) => (100 * px) / total + '%';
+  if (covers) WALL.forEach(([artist, i], n) => {
+    const [c, r] = coverAt(n), x = pct(c * CELL.w, canvas.width);
+    const cover = wallCover(artist, i);
+    cover.style.cssText = `left:${x};top:${pct((r - TOP) * CELL.h, canvas.height)};--d:${n * 70}ms`;
+    const tags = el('div', { className: 'tags' }, spotify('[open spotify]'), btn('[swap]'));
+    tags.style.cssText = `left:${x};top:${pct((r - TOP + 8.6) * CELL.h, canvas.height)}`;
+    if (hang) cover.classList.add('hang');
+    box.append(cover, tags);
+  });
+  FAN_SPOTS.forEach((spot, n) => {
+    const [x, y] = at(spot);
+    const fan = btn('', () => openArtist(CREW[n][1]), 'fan');
+    fan.ariaLabel = CREW[n][1];
+    fan.dataset.artist = CREW[n][1];
+    fan.style.cssText = `left:calc(${pct(x, canvas.width)} - 4.5%);top:calc(${pct(y - TOP * CELL.h, canvas.height)} - 12%)`;
+    box.append(fan);
+  });
+  return box;
+}
+function wallCover(artist, i) {
+  const [name] = recordsOf(artist)[i];
+  const c = btn('', () => openAlbum(artist, name), 'cover'); // straight to that album's songs
+  c.ariaLabel = 'Songs on ' + name;
+  c.dataset.wall = name;
+  c.append(art(i, name));
+  return c;
+}
+const shelf = () => el('div', { className: 'shelf' }, ...WALL.map(([artist, i]) => el('figure', {}, wallCover(artist, i), spotify('open spotify'), btn('swap'))));
+
+const openArtist = (artist) => set({ panel: { artist, album: null }, song: null, slide: !state.panel });
+const openAlbum = (artist, album) => set({ panel: { artist, album }, song: null, slide: !state.panel });
+const songsOf = (panel) => SONGS[panel?.album] ?? Array.from({ length: 10 }, (_, i) => `Track ${i + 1}`);
+
+function crate(artist) {
+  const peek = el('div', { className: 'peek', ariaHidden: 'true' });
+  const show = (b, name, year) => {
+    const rec = el('canvas', { width: VINYL * 8, height: VINYL * 8 });
+    drawVinyl(rec.getContext('2d'), 0, 0, 8, 0.6);
+    peek.replaceChildren(rec, el('span', { textContent: `${name} (${year})` }));
+    peek.classList.add('on');
+    const box = peek.parentElement.getBoundingClientRect(), row = b.getBoundingClientRect();
+    peek.style.top = Math.max(0, Math.min(row.top - box.top - peek.offsetHeight / 2, box.height - peek.offsetHeight)) + 'px';
+    list.querySelectorAll('button').forEach((x) => x.classList.toggle('up', x === b));
+  };
+  const list = el('ul', { className: 'spines' }, ...recordsOf(artist).map(([name, year]) => {
+    const b = btn('', () => openAlbum(artist, name));
+    b.dataset.record = name;
+    b.append(el('span', { textContent: '|__' + name }), el('span', { className: 'fill', textContent: '_'.repeat(90), ariaHidden: 'true' }), el('span', { className: 'y', textContent: year + '__|' }));
+    b.onmouseenter = b.onfocus = () => show(b, name, year);
+    return el('li', {}, b);
+  }));
+  list.onmouseleave = () => peek.classList.remove('on');
+  return [
+    el('div', { className: 'tabs' }, el('button', { type: 'button', textContent: 'Albums', ariaPressed: 'true' }), el('button', { type: 'button', textContent: 'Singles and EPs', ariaPressed: 'false' })),
+    el('div', { className: 'cratebox' }, list, peek),
+  ];
+}
+
+function album({ artist, album: name }) {
+  const i = recordsOf(artist).findIndex((r) => r[0] === name), songs = songsOf(state.panel), playing = state.song != null;
+  const words = el('div', {}, el('strong', {}, spotify(playing ? songs[state.song] : name)),
+    el('span', { textContent: playing ? name + ', ' + artist : 'Pick a song.' }));
+  if (playing) words.append(el('div', { className: 'controls' }, btn('[||]'), '------ 0:06 / 4:18'));
+  const now = el('div', { className: 'now' }, art(i, 'cover placeholder: ' + name), words);
+  const list = el('ol', { className: 'tracks' }, ...songs.map((song, n) => {
+    const b = btn('', () => set({ song: n }));
+    b.append(el('span', { textContent: `${String(n + 1).padStart(2, '0')}  ${song}` }), el('span', { textContent: '4:18' }));
+    if (n === state.song) b.setAttribute('aria-current', 'true');
+    return el('li', {}, b);
+  }));
+  return [now, list];
+}
+
+function panel() {
+  const { artist, album: name } = state.panel, inRoom = CREW.find((c) => c[1] === artist);
+  const head = el('div', { className: 'head' });
+  if (name) head.append(btn('< Records', () => set({ panel: { artist, album: null }, song: null })));
+  else if (inRoom) head.append(creature(inRoom[0]));
+  head.append(el('h2', {}, spotify(artist)));
+  if (!name && inRoom) head.append(btn('Rename'), btn('Back to roster'));
+  head.append(btn('[x] Close', () => set({ panel: null, song: null })));
+  return el('aside', { className: 'panel' + (state.slide ? ' slide' : '') }, head, ...(name ? album(state.panel) : crate(artist)), el('div', {}, logo()));
+}
+
+const VIEWS = {
+  landing: () => {
+    const pitch = el('div', { className: 'pitch' }, titlePre(TITLE.join('\n'), 'Chill Session'), el('p', { className: 'say', textContent: 'A room made of your Spotify taste.' }),
+      el('div', { className: 'row' }, btn('Connect Spotify', () => run(1), 'primary connect'), btn('Peek at John\'s room', () => run(7))), logo());
+    return el('div', { className: 'landing' }, pitch, room());
+  },
+  welcome: () => {
+    burst = el('canvas', { className: 'burst', ariaHidden: 'true' });
+    const solo = state.beat < 5;
+    const box = el('div', { className: 'stagebox ' + (solo ? 'solo' : 'five') });
+    box.append(...CREW.filter((_, i) => !solo || i === state.beat).map(([id, name], n) => {
+      const fig = el('figure', { className: 'enter' }, el('div', { className: 'who' }, creature(id), ...(solo ? [creature(id, true)] : [])), el('figcaption', { textContent: name }));
+      fig.style.setProperty('--d', [0, 50, 90, 150, 200][n] + 'ms');
+      return fig;
+    }));
+    const view = el('div', { className: 'welcome' }, burst, titlePre(TOP5, 'Top 5'), box);
+    if (!solo) view.append(el('p', { className: 'say', textContent: 'Your top 5 artists from the last 6 months on Spotify.' }), btn('Walk in', () => run(7), 'primary walk'));
+    else view.append(btn('Skip', () => run(6), 'skip'));
+    view.append(logo());
+    return view;
+  },
+  app: () => {
+    const roster = el('section', { className: 'roster' }, el('h2', { textContent: 'Roster' }), el('div', { className: 'row' },
+      ...['horseman', 'spook', 'pinkman', 'rockman', 'skull', 'stareyes', 'walter'].map((id) => el('button', { type: 'button' }, creature(id), id[0].toUpperCase() + id.slice(1)))));
+    const left = el('div', { className: 'left' }, titlePre(TITLE.join('\n'), 'Chill Session'), room({ covers: state.covers, hang: state.hang }));
+    if (state.covers) left.append(shelf());
+    left.append(btn('Show the welcome', () => run(1)), roster, logo());
+    const app = el('div', { className: 'app' + (state.panel ? ' open' : '') }, left);
+    if (state.panel) app.append(panel());
+    return app;
+  },
+};
+
+function render() {
+  main.replaceChildren(VIEWS[state.view]());
+  state.slide = state.hang = false; // entrances play once
+  // on a phone the panel sits under the room, so bring it into view
+  if (innerWidth < 1000 && state.panel) main.querySelector('.panel').scrollIntoView();
+  if (state.view !== 'landing') main.append(el('div', { className: 'bar' },
+    btn(moving ? 'Pause motion' : 'Play motion', () => { moving = !moving; render(); }), btn('Sign out', () => run(0))));
+  paintBurst();
+}
+
+/* ---------- the guide ---------- */
+const ripple = new Ripple({ color: '#ffd25a', duration: 500, maxSize: 90 });
+let tour = null, run_id = 0, step = 0, auto = !still, where = [innerWidth / 2, innerHeight * 0.7];
+const wait = (ms, id) => new Promise((ok, no) => setTimeout(() => (id === run_id ? ok() : no(new Error('stopped'))), ms));
+const $ = (s) => [...main.querySelectorAll(s)].find((n) => n.offsetParent !== null);
+
+function spot(selector, text) { // driver.js dims the page, so only call this while no cover is up
+  tour = driver({ popoverClass: 'typed', allowClose: false, overlayOpacity: 0.75, stagePadding: 8, stageRadius: 0, animate: !still, showButtons: [] });
+  tour.highlight({ element: $(selector), popover: { description: text, ...(innerWidth < 1000 && { side: 'top' }) } });
+}
+const unspot = () => { tour?.destroy(); tour = null; };
+async function point(selector, id) {
+  const node = $(selector);
+  node.scrollIntoView({ block: 'nearest' });
+  const r = node.getBoundingClientRect(), to = [r.left + Math.min(r.width / 2, 220), r.top + r.height * 0.6];
+  if (!still) {
+    cursor.hidden = false;
+    const move = cursor.animate([{ transform: `translate(${where[0]}px, ${where[1]}px)` }, { transform: `translate(${to[0]}px, ${to[1]}px)` }], { duration: 800, easing: 'cubic-bezier(0.77, 0, 0.175, 1)', fill: 'forwards' });
+    await move.finished;
+  }
+  where = to;
+  await wait(120, id);
+  return node;
+}
+async function tap(selector, id, { rippled = true } = {}) {
+  const node = await point(selector, id);
+  if (!still) await cursor.animate([{ scale: 1 }, { scale: 0.85 }, { scale: 1 }], { duration: 160 }).finished;
+  unspot();
+  if (rippled) ripple.enable(); else ripple.disable(); // a ripple must never be drawn over a cover
+  node.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: where[0], clientY: where[1] }));
+  ripple.disable();
+  await wait(500, id);
+}
+const hover = async (selector, id) => { (await point(selector, id)).dispatchEvent(new MouseEvent('mouseenter')); await wait(1200, id); };
+
+const app = (more = {}) => ({ view: 'app', panel: null, song: null, covers: false, ...more });
+const OASIS = { artist: 'Oasis', album: null }, GLORY = { artist: 'Oasis', album: '(What\'s the Story) Morning Glory?' };
+const beat = (i) => ({
+  label: `Welcome: ${CREW[i][1]}`, state: { view: 'welcome', beat: i }, hold: 500,
+  async act(id) { await wait(900, id); main.querySelector('.stagebox').classList.add('lit'); await wait(900, id); },
+});
+const STEPS = [
+  { label: 'Landing', state: { view: 'landing' }, hold: 400, async act(id) { await wait(1200, id); await point('.connect', id); } },
+  beat(0), beat(1), beat(2), beat(3), beat(4),
+  { label: 'Your top 5 together', state: { view: 'welcome', beat: 5 }, hold: 600, async act(id) { await wait(2400, id); await point('.walk', id); } },
+  { label: 'Tour: the room', state: app(), hold: 200, async act(id) {
+    await wait(400, id); spot('[data-artist="Oasis"]', 'These are your artists. Click one to dig through their records.');
+    await wait(2200, id); await tap('[data-artist="Oasis"]', id); } },
+  { label: 'Tour: the crate', state: app({ panel: OASIS }), hold: 200, async act(id) {
+    await wait(300, id); spot('.cratebox', matchMedia('(hover: hover)').matches ? 'Hover a record to see it. Click it to open its songs.' : 'Tap a record to open its songs.');
+    await wait(1500, id); await hover('[data-record="Definitely Maybe"]', id); await hover(`[data-record="${CSS.escape(GLORY.album)}"]`, id);
+    await tap(`[data-record="${CSS.escape(GLORY.album)}"]`, id); } },
+  { label: 'Tour: pick a song', state: app({ panel: GLORY }), hold: 3000, async act(id) {
+    await wait(300, id); spot('.tracks', 'Now pick a song. That click is yours: it moves your Spotify playback here.');
+    await wait(1200, id); await point('.tracks li:nth-child(3) button', id); } },
+  { label: 'Now playing (after you pick)', state: app({ panel: GLORY, song: 2 }), hold: 3500, async act() { cursor.hidden = true; } },
+  { label: 'The wall', state: app({ covers: true, hang: true }), hold: 1500, async act(id) {
+    caption.textContent = 'Your wall. Click a cover to go straight to its songs.';
+    await wait(2000, id); await tap('[data-wall="DAMN."]', id, { rippled: false }); await wait(1500, id); } },
+  { label: 'Done', state: app({ covers: true }), hold: 0, async act() { cursor.hidden = true; caption.textContent = 'That is the whole tour. Swap a cover, or name a creature after another artist.'; auto = false; controls(); } },
+];
+
+function controls() {
+  document.querySelector('[data-do="play"]').textContent = auto ? 'Pause' : 'Play';
+  document.querySelector('#transport output').textContent = `${step + 1}/${STEPS.length} ${STEPS[step].label}`;
+}
+async function run(n) {
+  const id = ++run_id;
+  step = Math.max(0, Math.min(STEPS.length - 1, n));
+  unspot();
+  cursor.getAnimations().forEach((a) => a.cancel());
+  cursor.style.transform = `translate(${where[0]}px, ${where[1]}px)`; // rest where the last step left it
+  caption.textContent = '';
+  const s = STEPS[step];
+  state = { ...s.state };
+  window.scrollTo(0, 0);
+  render();
+  controls();
+  history.replaceState(null, '', '?step=' + step);
+  try {
+    await s.act(id);
+    await wait(s.hold, id);
+    if (auto && step < STEPS.length - 1) run(step + 1);
+  } catch (e) { if (e.message !== 'stopped') throw e; }
+}
+document.querySelector('#transport').addEventListener('click', (e) => {
+  const what = e.target.dataset?.do;
+  if (what === 'replay') { auto = true; run(0); }
+  if (what === 'back') { auto = false; run(step - 1); }
+  if (what === 'next') { auto = false; run(step + 1); }
+  if (what === 'play') { auto = !auto; if (auto) run(step); else controls(); }
+});
+// A real click on the page takes over from the guide.
+addEventListener('pointerdown', (e) => { if (e.isTrusted && !e.target.closest('#transport')) { auto = false; run_id++; unspot(); cursor.hidden = true; controls(); } }, true);
+
+document.querySelector('#wall').textContent = Array.from({ length: Math.ceil(screen.height / 42) + 2 }, (_, r) => wallpaperRow(CREW.map((c) => c[1]), r, 0, 400)).join('\n');
+run(Number(new URLSearchParams(location.search).get('step') ?? 0));
+</script>
+</body>
+</html>

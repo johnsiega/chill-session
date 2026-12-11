@@ -2,7 +2,25 @@
 
 Branch `phase-1`. Nothing has been pushed and there's no GitHub repo yet; ask John before creating one.
 
-## Start here (John's nitpicks, 2026-12-11; no app code changed for these yet)
+## Start here (John's nitpicks, second round, 2026-12-11)
+Walkthrough mock: `docs/mockups/2026-12-11-sequence.html`, opened through the dev server (Play, Pause, Back, Next). It replaces `2026-12-11-nitpicks.html` wherever they differ. No app code changed yet; get John's yes first.
+
+John decided:
+- Landing: as drafted. Welcome: yes, with "TOP 5" in ASCII, the names under the creatures, and the stepped star-shaped light from his sample.
+- A guided tour: driver.js for highlights, mouse-animations for the click ripple, our own cursor (FakeCursor is archived; mouse-animations cannot move a cursor).
+- Layout stays room left, panel right. Not full-page views.
+- Crate: much bigger text and a much bigger popup record. No covers in the crate.
+- Now playing: bigger, without the creature holding the record.
+- A wall cover opens that artist's panel on that album's songs.
+- Skills: anti-slop and emil-design-eng.
+
+Rules for the build:
+- driver.js dims everything outside the highlight, so the tour runs with empty wall frames. Never let a highlight, popover or ripple fall on a cover.
+- The guide never starts a song: that would take over the user's playback. The user's own click ends the tour.
+- driver.js and mouse-animations are devDependencies for the mock. Using them in the app makes them its first runtime dependencies.
+- Open question: welcome as one artist per full screen (as mocked, ending on all five) or all five at once?
+
+## First round (kept for the original wording)
 Mocks: `docs/mockups/2026-12-11-nitpicks.html`, opened through the dev server at http://127.0.0.1:5173/docs/mockups/2026-12-11-nitpicks.html. Get John's yes on them before building.
 
 1. The welcome takes the whole screen. Not a card under the room.
