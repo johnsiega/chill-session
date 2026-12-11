@@ -46,3 +46,11 @@ test('an open creature card has no serious or critical axe violations', async ({
   await expect(page.locator('dialog.card')).toBeVisible();
   expect(await serious(page)).toEqual([]);
 });
+
+test('the wall card has no serious or critical axe violations', async ({ page }) => {
+  await stubSpotify(page); await page.goto('/?room=me');
+  await page.locator('.frame-hit span').first().click();
+  await expect(page.locator('dialog.card')).toBeVisible();
+  expect(await serious(page)).toEqual([]);
+});
+
