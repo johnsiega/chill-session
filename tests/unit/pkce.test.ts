@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { createHash } from 'node:crypto';
-import { createVerifier, challengeFor, authorizeUrl, exchangeCode } from '../../src/spotify/auth';
+import { createVerifier, challengeFor, authorizeUrl, exchangeCode, refreshTokens } from '../../src/spotify/auth';
 
 const oracle = (v: string) => createHash('sha256').update(v).digest('base64url'); // independent of WebCrypto
 
@@ -27,13 +27,13 @@ describe('challengeFor', () => {
 });
 
 describe('authorizeUrl', () => {
-  it('asks Spotify for a PKCE code with exactly our two scopes', () => {
+  it('asks Spotify for a PKCE code with exactly our six scopes', () => {
     const u = new URL(authorizeUrl({ clientId: 'cid', redirectUri: 'http://127.0.0.1:5173/callback', challenge: 'ch', state: 'st' }));
     expect(u.origin + u.pathname).toBe('https://accounts.spotify.com/authorize');
     expect(Object.fromEntries(u.searchParams)).toEqual({
       response_type: 'code', client_id: 'cid', redirect_uri: 'http://127.0.0.1:5173/callback',
       code_challenge_method: 'S256', code_challenge: 'ch', state: 'st',
-      scope: 'user-top-read user-read-currently-playing',
+      scope: 'user-top-read user-read-currently-playing streaming user-read-email user-read-private user-modify-playback-state',
     });
   });
 });
@@ -56,5 +56,20 @@ describe('exchangeCode', () => {
   it('throws with the status when Spotify refuses', async () => {
     const fetchFn = vi.fn(async () => new Response('{"error":"invalid_grant"}', { status: 400 }));
     await expect(exchangeCode(args, fetchFn)).rejects.toThrow(/400/);
+  });
+});
+
+describe('refreshTokens', () => {
+  it('posts the refresh token with the client id and no secret', async () => {
+    const fetchFn = vi.fn(async () => new Response('{"access_token":"t2","token_type":"Bearer","expires_in":3600,"scope":""}'));
+    await refreshTokens({ clientId: 'cid', refreshToken: 'r1' }, fetchFn);
+    const [url, init] = fetchFn.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe('https://accounts.spotify.com/api/token');
+    expect(new Headers(init.headers).has('authorization')).toBe(false);
+    expect(Object.fromEntries(new URLSearchParams(String(init.body)))).toEqual({ grant_type: 'refresh_token', refresh_token: 'r1', client_id: 'cid' });
+  });
+  it('reports invalid_grant, so the app can ask for sign-in again', async () => {
+    const fetchFn = vi.fn(async () => new Response('{"error":"invalid_grant"}', { status: 400 }));
+    await expect(refreshTokens({ clientId: 'cid', refreshToken: 'r1' }, fetchFn)).rejects.toThrow(/invalid_grant/);
   });
 });
