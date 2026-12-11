@@ -13,7 +13,8 @@ Branch `phase-1`. Nothing has been pushed and there's no GitHub repo yet; ask Jo
 - **Account:** about $5.69 left.
 
 ## Next steps, in order
-1. Slot rectangles plus the banner angle (a contract change in `AssetRecord`), then **Gate 1**: contact sheet, spend total, the slot change, and whether prompt v4 is "finalized".
-2. Phase 2, per the plan (frontend-design for the tokens).
+**Gate 1 approved** (2026-12-11): `slot` with `angle` is on the 5 banners, the easel and the turntable; prompt v4 is finalized.
+
+1. Phase 2, per the plan (frontend-design for the tokens).
 
 Backup look if Phase 2 underwhelms: `docs/ideas/ascii-backup.md`.

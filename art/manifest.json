@@ -186,7 +186,14 @@
     "promptVersion": "v4",
     "model": "black-forest-labs/flux-3-1-image",
     "cost": 0.015,
-    "approved": true
+    "approved": true,
+    "slot": {
+      "x": 337,
+      "y": 175,
+      "w": 290,
+      "h": 90,
+      "angle": -24
+    }
   },
   {
     "file": "art/kits/rowdy/npc-2.png",
@@ -195,7 +202,14 @@
     "promptVersion": "v4",
     "model": "black-forest-labs/flux-3-1-image",
     "cost": 0.015,
-    "approved": true
+    "approved": true,
+    "slot": {
+      "x": 339,
+      "y": 160,
+      "w": 320,
+      "h": 95,
+      "angle": -14
+    }
   },
   {
     "file": "art/out/rowdy/npc-2-2.png",
@@ -222,7 +236,14 @@
     "promptVersion": "v4",
     "model": "black-forest-labs/flux-3-1-image",
     "cost": 0.015,
-    "approved": true
+    "approved": true,
+    "slot": {
+      "x": 370,
+      "y": 161,
+      "w": 215,
+      "h": 70,
+      "angle": -19
+    }
   },
   {
     "file": "art/out/rowdy/npc-3-2.png",
@@ -249,7 +270,14 @@
     "promptVersion": "v4",
     "model": "black-forest-labs/flux-3-1-image",
     "cost": 0.015,
-    "approved": true
+    "approved": true,
+    "slot": {
+      "x": 360,
+      "y": 168,
+      "w": 245,
+      "h": 85,
+      "angle": -20
+    }
   },
   {
     "file": "art/out/rowdy/npc-4-2.png",
@@ -285,7 +313,14 @@
     "promptVersion": "v4",
     "model": "black-forest-labs/flux-3-1-image",
     "cost": 0.015,
-    "approved": true
+    "approved": true,
+    "slot": {
+      "x": 338,
+      "y": 183,
+      "w": 240,
+      "h": 80,
+      "angle": -20
+    }
   },
   {
     "file": "art/out/rowdy/npc-5-3.png",
@@ -312,7 +347,14 @@
     "promptVersion": "v4",
     "model": "bytedance-seed/seedream-5-5",
     "cost": 0.02,
-    "approved": true
+    "approved": true,
+    "slot": {
+      "x": 350,
+      "y": 172,
+      "w": 340,
+      "h": 340,
+      "angle": -2
+    }
   },
   {
     "file": "art/out/rowdy/album-easel-3.png",
@@ -339,7 +381,14 @@
     "promptVersion": "v4",
     "model": "bytedance-seed/seedream-5-5",
     "cost": 0.02,
-    "approved": true
+    "approved": true,
+    "slot": {
+      "x": 372,
+      "y": 172,
+      "w": 222,
+      "h": 224,
+      "angle": 0
+    }
   },
   {
     "file": "art/out/rowdy/turntable-3.png",

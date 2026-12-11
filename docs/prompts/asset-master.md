@@ -150,3 +150,7 @@ The run stopped after 6 of 12 props because the OpenRouter key hit its $2.00 lim
 - **Transparency is unreliable.** `background: transparent` was ignored on 8 of 18 (solid grey) and only partly honoured on 4. From now on every approved asset goes through `cutout.py`, which lays the image on flat grey first; isnet-anime cut all six picks cleanly, including amp-stack-1's grey disc.
 - **Clutter.** Seedream turns a single prop into a scene (every guitar-stand try is a pile of amps, a jacket and sneakers). The 6 remaining prop subjects now add "Only this one object: no other items piled around it." before the nothing-floating sentence.
 - **Look-alike sneakers.** record-crate-1, record-crate-2 and couch-3 drew sneakers with a well-known brand's toe-cap shape. John first picked record-crate-1, then swapped to record-crate-3 to avoid them.
+
+## Gate 1 (2026-12-11): Prompt finalized
+
+John approved the Rowdy kit (16 assets, production spend $1.215) and said "Prompt finalized". Prompt v4 plus the canonical reference is final, and this closes the EPDA loop. The "not finalized" notes above are history.
