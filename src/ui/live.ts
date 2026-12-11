@@ -39,7 +39,7 @@ export async function mountLive(app: HTMLElement) {
       albums: (q) => guard(api.get<{ albums: { items: SAlbum[] } }>(`/search?type=album&limit=10&q=${encodeURIComponent(q)}`)).then((b) => toAlbumRefs(b?.albums.items ?? [])),
     },
     signOut: () => { signOut(); home(); },
-  });
+  }, { key: 'chill-session.arrangement.me', topArtists: model.artists, topAlbums: model.albums });
   window.setInterval(() => {
     if (document.visibilityState !== 'visible') return;
     guard(api.get<SNowPlaying>('/me/player/currently-playing')).then((b) => room.setNowPlaying(toNowPlaying(b)), () => {}); // the rug keeps its last song on a failed check
