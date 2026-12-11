@@ -71,10 +71,12 @@
   .tabs button { border-color: #ff3b30; color: #ff3b30; } .tabs button[aria-pressed="true"] { background: #ff3b30; color: #000; }
   .cratebox { position: relative; flex: 1; min-height: 0; }
   .spines { list-style: none; margin: 0; padding: 0; height: 100%; overflow-y: auto; }
-  .spines button { width: 100%; display: flex; white-space: nowrap; border: 0; padding: 0; min-height: 64px; align-items: center; text-align: left; font-size: clamp(22px, 1.9vw, 32px); transition: padding 150ms var(--out); }
+  .spines button { width: 100%; display: flex; white-space: nowrap; border: 0; padding: 0; min-height: 64px; align-items: center; text-align: left; font-size: clamp(22px, 1.9vw, 32px); transition: transform 150ms var(--out); }
   .spines .fill { flex: 1; min-width: 0; overflow: hidden; color: #999; }
   .spines .y { color: #999; }
-  .spines button.up, .spines button:hover { background: #000; color: #ff3b30; padding-left: 1.5rem; }
+  .spines button.up { color: #ff3b30; transform: translateX(14px); }
+  .spines button:focus-visible { transition: none; }
+  @media (hover: hover) and (pointer: fine) { .spines button:hover { background: #000; color: #ff3b30; } }
   .peek { position: absolute; right: 8px; width: min(300px, 60%); pointer-events: none; background: #000; border: 2px solid #ff3b30; padding: 14px; text-align: center; font-weight: bold; font-size: 24px; opacity: 0; transform: translateY(6px) scale(0.97); transition: opacity 150ms var(--out), transform 150ms var(--out); }
   .peek.on { opacity: 1; transform: none; }
   .peek canvas { width: 100%; display: block; margin-bottom: 8px; }
@@ -109,6 +111,11 @@
   .driver-popover.typed * { font-family: Consolas, "Cascadia Mono", monospace; }
   .driver-popover.typed .driver-popover-description { font-size: 20px; line-height: 1.45; }
   .driver-popover.typed .driver-popover-arrow { display: none; }
+  .driver-popover.typed button { all: unset; cursor: pointer; border: 2px solid #fff; padding: 8px 16px; min-height: 24px; font-size: 16px; color: #fff; text-shadow: none; font-family: Consolas, monospace; }
+  .driver-popover.typed button:focus-visible { outline: 3px dashed #fff; outline-offset: 3px; }
+  .driver-popover.typed .driver-popover-close-btn { position: static; width: auto; height: auto; }
+  .driver-popover.typed .driver-popover-footer { margin-top: 12px; }
+  .driver-popover.typed .driver-popover-progress-text { display: none; }
   #cursor { position: fixed; left: 0; top: 0; width: 40px; height: 48px; z-index: 2147483647; pointer-events: none; translate: -6px -4px; }
   #cursor[hidden] { display: none; }
   #caption { position: fixed; left: 24px; bottom: 76px; max-width: min(520px, calc(100% - 48px)); margin: 0; background: #000; border: 2px solid #fff; padding: 12px 18px; font-size: 20px; z-index: 30; }
@@ -122,6 +129,8 @@
     .app.open { grid-template-columns: minmax(0, 1fr); }
     .app.open .left { padding-bottom: 12px; }
     .bar { position: absolute; }
+    #caption { position: static; margin: 64px 12px 0; }
+    #caption:not(:empty) + main .left { padding-top: 12px; }
     .panel { position: static; height: auto; border-left: 0; border-top: 2px solid #ff3b30; padding: 16px 12px 150px; }
     .spines { height: auto; } .tracks { overflow: visible; }
     .left { padding-top: 64px; } .welcome { padding-top: 64px; }
@@ -137,8 +146,8 @@
 </head>
 <body>
 <pre id="wall" aria-hidden="true"></pre>
-<main></main>
 <p id="caption" aria-live="polite"></p>
+<main></main>
 <svg id="cursor" viewBox="0 0 10 12" aria-hidden="true" shape-rendering="crispEdges" hidden>
   <path fill="#fff" stroke="#000" stroke-width="0.6" d="M1 1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H6v1h1v2H5v-1H4V9H3v1H1z"/>
 </svg>
@@ -347,7 +356,7 @@ const VIEWS = {
     }));
     const view = el('div', { className: 'welcome' }, burst, titlePre(TOP5, 'Top 5'), box);
     if (!solo) view.append(el('p', { className: 'say', textContent: 'Your top 5 artists from the last 6 months on Spotify.' }), btn('Walk in', () => run(7), 'primary walk'));
-    else view.append(btn('Skip', () => run(6), 'skip'));
+    else view.append(el('div', { className: 'row' }, btn('Next', next), btn('Skip', skip)));
     view.append(logo());
     return view;
   },
@@ -375,15 +384,24 @@ function render() {
 
 /* ---------- the guide ---------- */
 const ripple = new Ripple({ color: '#ffd25a', duration: 500, maxSize: 90 });
+ripple.disable(); // it switches itself on when made, and a real click on a cover must not draw over it
 let tour = null, run_id = 0, step = 0, auto = !still, where = [innerWidth / 2, innerHeight * 0.7];
 const wait = (ms, id) => new Promise((ok, no) => setTimeout(() => (id === run_id ? ok() : no(new Error('stopped'))), ms));
 const $ = (s) => [...main.querySelectorAll(s)].find((n) => n.offsetParent !== null);
 
 function spot(selector, text) { // driver.js dims the page, so only call this while no cover is up
-  tour = driver({ popoverClass: 'typed', allowClose: false, overlayOpacity: 0.75, stagePadding: 8, stageRadius: 0, animate: !still, showButtons: [] });
-  tour.highlight({ element: $(selector), popover: { description: text, ...(innerWidth < 1000 && { side: 'top' }) } });
+  tour = driver({ popoverClass: 'typed', allowClose: false, overlayOpacity: 0.75, stagePadding: 8, stageRadius: 0, animate: !still });
+  tour.highlight({ element: $(selector), popover: { description: text, showButtons: ['next', 'close'], nextBtnText: 'Next', onNextClick: next, onCloseClick: skip,
+    onPopoverRender: (p) => { p.closeButton.textContent = 'Skip'; p.closeButton.ariaLabel = 'Skip'; p.footerButtons.prepend(p.closeButton); }, ...(innerWidth < 1000 && { side: 'top' }) } });
 }
 const unspot = () => { tour?.destroy(); tour = null; };
+const next = () => { auto = false; run(step + 1); };
+function skip() { // straight to the room, tour over
+  run_id++; auto = false; unspot(); cursor.hidden = true; caption.textContent = '';
+  set(app({ covers: true }));
+  controls();
+}
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && (tour || state.view === 'welcome')) skip(); });
 async function point(selector, id) {
   const node = $(selector);
   node.scrollIntoView({ block: 'nearest' });
@@ -398,15 +416,16 @@ async function point(selector, id) {
   return node;
 }
 async function tap(selector, id, { rippled = true } = {}) {
+  if (still) return; // reduced motion: nothing clicks by itself, the card waits for Next
   const node = await point(selector, id);
   if (!still) await cursor.animate([{ scale: 1 }, { scale: 0.85 }, { scale: 1 }], { duration: 160 }).finished;
   unspot();
-  if (rippled) ripple.enable(); else ripple.disable(); // a ripple must never be drawn over a cover
+  if (rippled && !still) ripple.enable(); // never over a cover
   node.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: where[0], clientY: where[1] }));
   ripple.disable();
   await wait(500, id);
 }
-const hover = async (selector, id) => { (await point(selector, id)).dispatchEvent(new MouseEvent('mouseenter')); await wait(1200, id); };
+const hover = async (selector, id) => { if (still) return; (await point(selector, id)).dispatchEvent(new MouseEvent('mouseenter')); await wait(1200, id); };
 
 const app = (more = {}) => ({ view: 'app', panel: null, song: null, covers: false, ...more });
 const OASIS = { artist: 'Oasis', album: null }, GLORY = { artist: 'Oasis', album: '(What\'s the Story) Morning Glory?' };
@@ -432,7 +451,7 @@ const STEPS = [
   { label: 'The wall', state: app({ covers: true, hang: true }), hold: 1500, async act(id) {
     caption.textContent = 'Your wall. Click a cover to go straight to its songs.';
     await wait(2000, id); await tap('[data-wall="DAMN."]', id, { rippled: false }); await wait(1500, id); } },
-  { label: 'Done', state: app({ covers: true }), hold: 0, async act() { cursor.hidden = true; caption.textContent = 'That is the whole tour. Swap a cover, or name a creature after another artist.'; auto = false; controls(); } },
+  { label: 'Straight to that album', state: app({ covers: true, panel: { artist: 'Kendrick Lamar', album: 'DAMN.' } }), hold: 0, async act() { cursor.hidden = true; caption.textContent = 'The cover took you to its songs. That is the whole tour.'; auto = false; controls(); } },
 ];
 
 function controls() {
@@ -466,7 +485,7 @@ document.querySelector('#transport').addEventListener('click', (e) => {
   if (what === 'play') { auto = !auto; if (auto) run(step); else controls(); }
 });
 // A real click on the page takes over from the guide.
-addEventListener('pointerdown', (e) => { if (e.isTrusted && !e.target.closest('#transport')) { auto = false; run_id++; unspot(); cursor.hidden = true; controls(); } }, true);
+addEventListener('pointerdown', (e) => { if (e.isTrusted && !e.target.closest('#transport, .driver-popover')) { auto = false; run_id++; unspot(); cursor.hidden = true; controls(); } }, true);
 
 document.querySelector('#wall').textContent = Array.from({ length: Math.ceil(screen.height / 42) + 2 }, (_, r) => wallpaperRow(CREW.map((c) => c[1]), r, 0, 400)).join('\n');
 run(Number(new URLSearchParams(location.search).get('step') ?? 0));
