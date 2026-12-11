@@ -1,6 +1,6 @@
 /* src/ui/room.css */
 /* A scrollbar that comes and goes would change the width the room scales to, and loop. */
-html { scrollbar-gutter: stable; }
+html { overflow-y: scroll; }
 body { margin: 0; background: #000; color: #fff; font: 15px/1.5 Consolas, "Cascadia Mono", monospace; }
 .landing, .fit, .credit, .logo { margin: 0 auto; text-align: center; }
 .landing { padding: 4rem 1rem; display: grid; gap: 1rem; justify-items: center; }
