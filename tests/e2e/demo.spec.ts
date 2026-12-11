@@ -18,3 +18,9 @@ test('the demo room opens from the landing page with 3 linked covers and no Spot
   await expect(page.getByText(/Liberated Pixel Cup/)).toBeVisible();
   expect(apiCalls).toEqual([]);
 });
+
+test('the demo room has five fans, one per artist', async ({ page }) => {
+  await stubNetwork(page);
+  await page.goto('/?room=demo');
+  await expect(page.locator('.fan')).toHaveCount(5);
+});

@@ -2,7 +2,7 @@ import { createGrid, project, put, text, line, face, box, ellipse, type Grid } f
 import { TITLE } from './title';
 
 export type SceneInput = { names: string[]; fans: string[]; track: string | null; covers: number; step: number };
-export const FAN_SPOTS: [number, number][] = [[10, 19], [16, 19], [20, 14], [20, 8]];
+export const FAN_SPOTS: [number, number][] = [[10, 19], [16, 19], [20, 14], [20, 8], [7, 3]];
 const COVER_X = [3, 8.5, 14];
 
 export function coverAt(i: 0 | 1 | 2): [number, number] {

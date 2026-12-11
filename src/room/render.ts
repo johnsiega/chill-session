@@ -2,12 +2,13 @@
 import { CELL, project, type Grid } from './grid';
 import { FAN_SPOTS } from './scene';
 import { pose } from './tempo';
-import { YOU, CREATURES, drawSkeleton, drawCreature } from './skeleton';
+import { YOU, drawSkeleton, drawCreature } from './skeleton';
+import { spriteOf, type CreatureId } from './creatures';
 
 export type Pointer = { x: number; y: number } | null;
 const SOFA: [number, number, number] = [3, 9, 3];
 
-export function paint(ctx: CanvasRenderingContext2D, grid: Grid, sheets: Map<string, HTMLImageElement>, fans: number, step: number | null, pointer: Pointer) {
+export function paint(ctx: CanvasRenderingContext2D, grid: Grid, sheets: Map<string, HTMLImageElement>, crew: CreatureId[], step: number | null, pointer: Pointer) {
   ctx.textBaseline = 'top';
   ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
@@ -26,8 +27,8 @@ export function paint(ctx: CanvasRenderingContext2D, grid: Grid, sheets: Map<str
   const at = (x: number, y: number, z = 0) => { const [c, r] = project(x, y, z); return [c * CELL.w, r * CELL.h + 8] as const; };
   const you = pose(step, 0), [x, y] = at(...SOFA);
   drawSkeleton(ctx, sheets, YOU, you.frame, x, y - (you.hop ? 6 : 0));
-  FAN_SPOTS.slice(0, fans).forEach((spot, n) => {
+  FAN_SPOTS.slice(0, crew.length).forEach((spot, n) => {
     const [fx, fy] = at(...spot);
-    drawCreature(ctx, sheets.get(CREATURES[n])!, fx, fy - (pose(step, n + 1).hop ? 12 : 0));
+    drawCreature(ctx, sheets.get(spriteOf(crew[n]))!, fx, fy - (pose(step, n + 1).hop ? 12 : 0));
   });
 }

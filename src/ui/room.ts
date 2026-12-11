@@ -1,19 +1,22 @@
 // src/ui/demo.ts
-import type { RoomModel } from '../data/types';
+import type { Artist, RoomModel } from '../data/types';
 import type { Source } from './source';
 import { mountInventory } from './inventory';
 import { mountPanel } from './panel';
 import logoUrl from '../assets/spotify/logo-white.svg';
 import { CELL } from '../room/grid';
 import { buildScene, coverAt } from '../room/scene';
-import { loadSheets, CREATURES } from '../room/skeleton';
+import { loadSheets } from '../room/skeleton';
+import { CREATURES, type CreatureId } from '../room/creatures';
 import { bpmFor, stepMs } from '../room/tempo';
 import { paint, type Pointer } from '../room/render';
 
 export type Rug = { trackName: string; isPlaying: boolean } | null;
+export type Member = { artist: Artist; creature: CreatureId };
 
 export async function mountRoom(el: HTMLElement, model: RoomModel, source: Source) {
-  const fans = model.artists.slice(0, 4).map((a) => a.name);
+  const crew: Member[] = model.artists.slice(0, 5).map((artist, i) => ({ artist, creature: CREATURES[i] }));
+  const fans = crew.map((m) => m.artist.name);
   const albums = model.albums.slice(0, 3);
   el.innerHTML = `<h1 class="sr-only">${model.owner.isDemo ? "John's room" : 'Your room'}</h1>
     <div class="bar"></div>
@@ -35,7 +38,7 @@ export async function mountRoom(el: HTMLElement, model: RoomModel, source: Sourc
     stage.style.setProperty('--s', String(s)); // lets the cover corners stay 4/8 px on screen
     Object.assign(fit.style, { width: `${1120 * s}px`, height: `${980 * s}px`, overflow: 'hidden' });
   }).observe(col);
-  canvas.setAttribute('aria-label', `A room drawn in text. You are a dancing skeleton, joined by ${fans.map((f, i) => `a ${CREATURES[i]} (${f} fan)`).join(', ')}.`);
+  canvas.setAttribute('aria-label', `A room drawn in text. You are a dancing skeleton, joined by ${crew.map((m) => `a ${m.creature} (${m.artist.name} fan)`).join(', ')}.`);
 
   albums.forEach((album, i) => {
     const [c, r] = coverAt(i as 0 | 1 | 2);
@@ -47,7 +50,7 @@ export async function mountRoom(el: HTMLElement, model: RoomModel, source: Sourc
   });
 
   const panel = mountPanel(el.querySelector<HTMLElement>('.layout')!, source);
-  mountInventory(col, stage, model, (a) => void panel.open(a));
+  mountInventory(col, stage, crew, model.albums, (m) => void panel.open(m.artist));
 
   const sheets = await loadSheets();
   const ctx = canvas.getContext('2d')!;
@@ -57,7 +60,7 @@ export async function mountRoom(el: HTMLElement, model: RoomModel, source: Sourc
   let userPaused = false; // starts moving even with reduced motion set (John's call); the button stops it
   let timer = 0;
   const moving = () => bpmFor(rug) > 0 && !userPaused;
-  const draw = () => paint(ctx, buildScene({ names: model.artists.map((a) => a.name), fans, track: rug?.trackName ?? null, covers: albums.length, step }), sheets, fans.length, moving() ? step : null, pointer);
+  const draw = () => paint(ctx, buildScene({ names: model.artists.map((a) => a.name), fans, track: rug?.trackName ?? null, covers: albums.length, step }), sheets, crew.map((m) => m.creature), moving() ? step : null, pointer);
   // On the stage, not the canvas, so the covers and creature click areas don't interrupt the scatter.
   stage.addEventListener('mousemove', (e) => {
     const r = canvas.getBoundingClientRect(), k = canvas.width / r.width;

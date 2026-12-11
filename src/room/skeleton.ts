@@ -3,7 +3,6 @@ export type Look = { tint: RGB; layers: string[] };
 
 // Layer order is body, torso, head.
 export const YOU: Look = { tint: [190, 90, 255], layers: ['BODY_skeleton', 'TORSO_plate_armor_arms_shoulders', 'HEAD_plate_armor_helmet'] };
-export const CREATURES = ['ghost', 'cat', 'frog', 'raptor'] as const;
 
 export function composite(layers: ArrayLike<number>[], tint: RGB): Map<number, RGB> {
   const out = new Map<number, RGB>();
@@ -18,7 +17,7 @@ export function composite(layers: ArrayLike<number>[], tint: RGB): Map<number, R
   return out;
 }
 
-const urls = import.meta.glob(['../assets/lpc/*.png', '../assets/weirdos/{ghost,cat,frog,raptor}.png'], { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const urls = import.meta.glob(['../assets/lpc/*.png', '../assets/weirdos/*.png'], { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 
 export async function loadSheets() {
   const sheets = new Map<string, HTMLImageElement>();
@@ -70,7 +69,7 @@ export function drawSkeleton(ctx: CanvasRenderingContext2D, sheets: Map<string, 
   }
 }
 
-export function drawCreature(ctx: CanvasRenderingContext2D, img: HTMLImageElement, x: number, y: number) {
+export function drawCreature(ctx: CanvasRenderingContext2D, img: HTMLImageElement, x: number, y: number, S = 3) {
   const t = scratch();
   t.drawImage(img, 0, 0);
   const data = t.getImageData(0, 0, 32, 32).data, px = new Map<number, RGB>();
@@ -80,5 +79,5 @@ export function drawCreature(ctx: CanvasRenderingContext2D, img: HTMLImageElemen
     px.set(k, [data[k * 4], data[k * 4 + 1], data[k * 4 + 2]]);
     low = Math.max(low, (k >> 5) + 1);
   }
-  sticker(ctx, px, 32, 3, Math.round(x - 48), Math.round(y - low * 3));
+  sticker(ctx, px, 32, S, Math.round(x - 16 * S), Math.round(y - low * S));
 }
