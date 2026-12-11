@@ -11,7 +11,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "e2e": "playwright test",
-    "check:repo": "node scripts/check-repo.mjs"
+    "check:repo": "node scripts/check-repo.mjs",
+    "test:py": "python tests/py/test_cutout.py"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

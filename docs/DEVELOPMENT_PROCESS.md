@@ -83,7 +83,7 @@ Chill Session is a static web app that turns your Spotify taste into a loud, car
 | Hosting | GitHub Pages via GitHub Actions | Free, HTTPS (Spotify requires it for non-loopback redirects), and tied to the repo. |
 | Animation | Pose swaps + PixiJS tweens (squash and stretch) | Free. No Rive. Noodle limbs are handled by the pose sprites. |
 | Assets | OpenRouter: FLUX 3.1 for characters, Seedream 5.5 for props | Bake-off winners; see `docs/prompts/asset-master.md`. Generated offline by `scripts/`, never at runtime. |
-| Cutouts | rembg (local Python) | Free. Only characters need it; Seedream props come transparent. |
+| Cutouts | rembg (local Python), model `isnet-anime`, via `scripts/cutout.py` | Free. Only characters need it; Seedream props come transparent. `isnet-anime` beat `u2net` on the canonical mascot (u2net turned the white gloves see-through). `scripts/cutout.py` then clears leftover background grey at alpha below 250 in enclosed gaps, such as between the legs. Pin the model by name: rembg 2.0.91 defaults to `bria-rmbg` (977 MB, ran out of memory, non-commercial licence). |
 | Unit tests | Vitest | Data mapping, kit lookup, dialogue templates, PKCE helpers. |
 | Browser tests | `@playwright/test` + `@axe-core/playwright`, against `vite preview` | Demo room, keyboard paths, cover rules, console, hosts, accessibility. |
 

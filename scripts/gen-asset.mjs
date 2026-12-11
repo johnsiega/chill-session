@@ -34,7 +34,7 @@ if (opts.approve) {
   const shipped = `art/kits/${rec.kit}/${opts.id}.png`;
   if (m.some((r) => r.file === shipped)) fail(`${shipped} is already approved; remove it from the manifest first to swap it`);
   if (rec.kind === 'prop') copyFileSync(opts.approve, shipped); // Seedream props already come transparent
-  else execFileSync('rembg', ['i', opts.approve, shipped], { stdio: 'inherit' });
+  else execFileSync('python', ['scripts/cutout.py', opts.approve, shipped], { stdio: 'inherit' }); // isnet-anime + grey cleanup
   saveManifest(approve(m, opts.approve, shipped));
   console.log(`approved ${opts.approve} -> ${shipped}`);
   process.exit(0);

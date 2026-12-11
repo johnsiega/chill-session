@@ -12,7 +12,7 @@
 - Vitest;
 - `@playwright/test` and `@axe-core/playwright`, against `vite preview`;
 - Node 22 (`process.loadEnvFile`);
-- rembg, run locally in Python;
+- rembg with the `isnet-anime` model, run locally in Python through `scripts/cutout.py`;
 - OpenRouter: FLUX 3.1 for characters, Seedream 5.5 for props.
 
 Sources:
@@ -775,15 +775,19 @@ it('rejects --tries that is not a whole number of at least 1', () => {
   - `aspect_ratio: '1:1'`, plus `modelFor(kind).params`.
   - The spend cap is the dry-run estimate plus $0.05. Stop once `spent` reaches it. Warn when `usage.cost` is missing.
   - Write each image, then rewrite `art/manifest.json` straight away (`addRecord`), so a crash loses nothing.
-  - **Approve:** `rembg i <in> art/kits/<kit>/<id>.png` for characters, `copyFileSync` for props, then `approve(...)` and save.
+  - **Approve:** `python scripts/cutout.py <in> art/kits/<kit>/<id>.png` for characters (see Task 1.3), `copyFileSync` for props, then `approve(...)` and save.
   - The `--kit` for `--approve` is read from the manifest record.
 - [ ] **Step 5: Run it green.** Run `npm test`. Expected: all passed. Then run `node scripts/gen-asset.mjs --kit=rowdy --ids=npc-1 --tries=1 --dry-run` and read the printed prompt by eye.
 - [ ] **Step 6: Commit** with `git commit -m "feat: gen-asset CLI with dry-run estimate and manifest logging"`.
 
 ### Task 1.3: rembg (needs John's OK)
 
-- [ ] Ask first. `pip install "rembg[cpu,cli]"`. The first run downloads the `u2net` model (about 170 MB) to `~/.u2net`.
-- [ ] Smoke test it on the approved reference without touching it: `rembg i art/reference/mascot-canonical.png <scratchpad>/cut.png`. Show John the cut-out.
+- [x] `pip install "rembg[cpu,cli]"` (done, December 11). It installs into the user Scripts folder, which isn't on PATH, so call it from Python, never as `rembg`.
+- [x] **Pin the model.** rembg 2.0.91 defaults to `bria-rmbg` (977 MB, ran out of memory here, non-commercial licence; deleted). `u2net` and `isnet-anime` (168 MB each, Apache-2.0) were compared on a copy of the canonical mascot. John picked `isnet-anime`: it keeps the white gloves solid.
+- [x] **`scripts/cutout.py`** (tests first, `tests/py/test_cutout.py`, run with `npm run test:py`):
+  - it runs `isnet-anime`;
+  - `clean()` then clears pixels with alpha 1-249 whose source colour is within 12 of the background grey (read from the top-left pixel). That removes the half-transparent smear the model leaves in enclosed gaps.
+  - Alpha 250 and above is never touched, because the glove and skull-clip shading lives there. A first version that cleared up to 254 punched holes in the gloves; a test now guards it.
 
 ### Tasks 1.4–1.6: Generate the Rowdy kit (each run needs John's OK and a cost estimate)
 
