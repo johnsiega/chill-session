@@ -481,6 +481,97 @@ export const CREATURES: readonly ['ghost', 'cat', 'frog', 'raptor'];
 export function composite(layers: ArrayLike<number>[], tint: RGB): Map<number, RGB>; // key = pixel index
 export function loadSheets(): Promise<Map<string, HTMLImageElement>>; // your layers and the creatures, by file name
 export function drawCreature(ctx: CanvasRenderingContext2D, img: HTMLImageElement, x: number, y: number): void; // x,y = feet
+```
+
+- [x] **Step 1: Licence.** Done December 11: the page lists CC BY-SA 3.0, GPL 3.0 and OGA-BY 3.0.
+- [ ] **Step 2: Copy the sheets** from `C:\Users\johns\Downloads\lpc_entry.zip` (`lpc_entry/png/spellcast/`) into `src/assets/lpc/`: `BODY_skeleton`, `HEAD_plate_armor_helmet`, `TORSO_plate_armor_arms_shoulders`. Add `CREDITS.md`:
+
+```md
+Sprites from the Liberated Pixel Cup, by Johannes Sjölund (wulax) and contributors.
+Licence: CC BY-SA 3.0 / GPL 3. The game recolours the skeleton; recoloured sprites are shared under the same licence.
+Source: https://opengameart.org/node/11165
+```
+
+- [ ] **Step 3: Stubs**, then **failing tests**
+
+```ts
+import { describe, it, expect } from 'vitest';
+import { composite } from '../../src/room/skeleton';
+
+const px = (...p: [number, number, number, number][]) => p.flat();
+
+describe('composite', () => {
+  it('tints the body only, by its own brightness', () => {
+    const out = composite([px([255, 255, 255, 255]), px([0, 0, 0, 0])], [100, 200, 50]);
+    expect(out.get(0)).toEqual([120, 240, 60]);
+  });
+  it('lets clothing replace the body in its own colours', () => {
+    expect(composite([px([255, 255, 255, 255]), px([10, 90, 200, 255])], [100, 200, 50]).get(0)).toEqual([10, 90, 200]);
+  });
+  it('keeps dark pixels as an outline colour', () => {
+    expect(composite([px([0, 0, 0, 255])], [100, 200, 50]).get(0)).toEqual([18, 0, 26]);
+  });
+  it('skips transparent pixels', () => {
+    expect(composite([px([255, 255, 255, 0], [255, 255, 255, 110])], [1, 2, 3]).size).toBe(0);
+  });
+});
+```
+
+- [ ] **Step 4: Run red.**
+- [ ] **Step 5: Implement** `src/room/skeleton.ts`
+
+```ts
+export type RGB = [number, number, number];
+export type Look = { tint: RGB; layers: string[] };
+
+// Layer order is body, torso, head.
+export const YOU: Look = { tint: [190, 90, 255], layers: ['BODY_skeleton', 'TORSO_plate_armor_arms_shoulders', 'HEAD_plate_armor_helmet'] };
+export const CREATURES = ['ghost', 'cat', 'frog', 'raptor'] as const;
+
+export function composite(layers: ArrayLike<number>[], tint: RGB): Map<number, RGB> {
+  const out = new Map<number, RGB>();
+  layers.forEach((p, layer) => {
+    for (let k = 0; k * 4 < p.length; k++) {
+      if (p[k * 4 + 3] <= 110) continue;
+      const l = (p[k * 4] * 0.3 + p[k * 4 + 1] * 0.59 + p[k * 4 + 2] * 0.11) / 255;
+      const colour: RGB = layer ? [p[k * 4], p[k * 4 + 1], p[k * 4 + 2]] : (tint.map((v) => Math.round(Math.min(255, v * (0.35 + l * 0.85)))) as RGB);
+      out.set(k, l < 0.2 ? [18, 0, 26] : colour);
+    }
+  });
+  return out;
+}
+
+const urls = import.meta.glob(['../assets/lpc/*.png', '../assets/weirdos/{ghost,cat,frog,raptor}.png'], { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+
+export async function loadSheets() {
+  const sheets = new Map<string, HTMLImageElement>();
+  await Promise.all(Object.entries(urls).map(async ([path, url]) => {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    sheets.set(path.split('/').pop()!.replace('.png', ''), img);
+  }));
+  return sheets;
+}
+
+const cache = new Map<string, Map<number, RGB>>();
+const scratch = () => Object.assign(document.createElement('canvas'), { width: 64, height: 64 }).getContext('2d', { willReadFrequently: true })!;
+
+function pixels(sheets: Map<string, HTMLImageElement>, look: Look, frame: number) {
+  const key = `${look.tint}|${look.layers}|${frame}`;
+  let found = cache.get(key);
+  if (!found) {
+    const t = scratch();
+    found = composite(look.layers.map((n) => {
+      t.clearRect(0, 0, 64, 64);
+      t.drawImage(sheets.get(n)!, frame * 64, 128, 64, 64, 0, 0, 64, 64); // row 2 faces the viewer
+      return t.getImageData(0, 0, 64, 64).data;
+    }), look.tint);
+    cache.set(key, found);
+  }
+  return found;
+}
+
 // Thick white-then-black border, so the sprites stand out from the typed room.
 function sticker(ctx: CanvasRenderingContext2D, px: Map<number, RGB>, width: number, S: number, x0: number, y0: number) {
   const at = (k: number) => [x0 + (k % width) * S, y0 + Math.floor(k / width) * S];
