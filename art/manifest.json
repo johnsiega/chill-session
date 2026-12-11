@@ -306,13 +306,13 @@
     "approved": false
   },
   {
-    "file": "art/out/rowdy/album-easel-2.png",
+    "file": "art/kits/rowdy/album-easel.png",
     "kit": "rowdy",
     "kind": "prop",
     "promptVersion": "v4",
     "model": "bytedance-seed/seedream-5-5",
     "cost": 0.02,
-    "approved": false
+    "approved": true
   },
   {
     "file": "art/out/rowdy/album-easel-3.png",
@@ -333,13 +333,13 @@
     "approved": false
   },
   {
-    "file": "art/out/rowdy/turntable-2.png",
+    "file": "art/kits/rowdy/turntable.png",
     "kit": "rowdy",
     "kind": "prop",
     "promptVersion": "v4",
     "model": "bytedance-seed/seedream-5-5",
     "cost": 0.02,
-    "approved": false
+    "approved": true
   },
   {
     "file": "art/out/rowdy/turntable-3.png",
@@ -351,13 +351,13 @@
     "approved": false
   },
   {
-    "file": "art/out/rowdy/couch-1.png",
+    "file": "art/kits/rowdy/couch.png",
     "kit": "rowdy",
     "kind": "prop",
     "promptVersion": "v4",
     "model": "bytedance-seed/seedream-5-5",
     "cost": 0.02,
-    "approved": false
+    "approved": true
   },
   {
     "file": "art/out/rowdy/couch-2.png",
@@ -378,13 +378,13 @@
     "approved": false
   },
   {
-    "file": "art/out/rowdy/amp-stack-1.png",
+    "file": "art/kits/rowdy/amp-stack.png",
     "kit": "rowdy",
     "kind": "prop",
     "promptVersion": "v4",
     "model": "bytedance-seed/seedream-5-5",
     "cost": 0.02,
-    "approved": false
+    "approved": true
   },
   {
     "file": "art/out/rowdy/amp-stack-2.png",
@@ -432,13 +432,13 @@
     "approved": false
   },
   {
-    "file": "art/out/rowdy/guitar-stand-1.png",
+    "file": "art/kits/rowdy/guitar-stand.png",
     "kit": "rowdy",
     "kind": "prop",
     "promptVersion": "v4",
     "model": "bytedance-seed/seedream-5-5",
     "cost": 0.02,
-    "approved": false
+    "approved": true
   },
   {
     "file": "art/out/rowdy/guitar-stand-2.png",
