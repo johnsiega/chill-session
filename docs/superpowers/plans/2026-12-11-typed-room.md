@@ -254,7 +254,7 @@ describe('buildScene', () => {
     expect(all(buildScene(base)).match(/╔═{13}╗/g)).toHaveLength(3);
     expect(all(buildScene({ ...base, covers: 0 }))).not.toMatch(/╔═{13}╗/);
   });
-  it('keeps every cover on the grid without overlapping', () => {
+  it('hangs the three covers at their spots on the right wall', () => {
     const spots = ([0, 1, 2] as const).map(coverAt);
     expect(spots).toEqual([[73, 15], [90, 21], [106, 26]]);
   });
