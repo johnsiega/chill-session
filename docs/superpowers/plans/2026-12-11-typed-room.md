@@ -17,7 +17,7 @@
 - Covers: unaltered, square, 4 px corners (8 px at `min-width: 1024px`), nothing drawn over them, each inside a link to `https://open.spotify.com/`, with the Spotify logo shown.
 - Names come from Spotify exactly as returned. Only the record label may truncate, with `…`.
 - Motion follows tempo only (default 100 BPM). Never align it to beats or playback position.
-- `prefers-reduced-motion` starts the room still and turns off the mouse push. A visible pause button.
+- `prefers-reduced-motion` starts the room still; the mouse push stays on. A visible pause button.
 - Sprites: CC BY-SA 3.0 / GPL 3 with visible credit.
 - Colours: black, white and greys, except your skeleton, the creatures and the covers.
 - No new runtime dependency. Never read or commit `.env`. No OpenRouter spend.
@@ -979,15 +979,12 @@ test('the room moves, and the button pauses it', async ({ page }) => {
   expect(await changes(page)).toBe(true);
 });
 
-test('reduced motion starts still, with no mouse push', async ({ page }) => {
+test('reduced motion starts still', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await stubNetwork(page);
   await page.goto('/?room=demo');
   await expect(page.getByRole('button', { name: 'Play motion' })).toBeVisible();
   expect(await changes(page)).toBe(false);
-  const before = await frame(page);
-  await page.locator('canvas').hover({ position: { x: 560, y: 60 } });
-  expect(await frame(page)).toBe(before);
 });
 ```
 
@@ -1010,10 +1007,8 @@ const run = () => {
 };
 button.addEventListener('click', () => { playing = !playing; run(); });
 if (bpm) el.prepend(button);
-if (!reduced) {
-  canvas.addEventListener('mousemove', (e) => { pointer = { x: e.offsetX, y: e.offsetY }; draw(); });
-  canvas.addEventListener('mouseleave', () => { pointer = null; draw(); });
-}
+canvas.addEventListener('mousemove', (e) => { pointer = { x: e.offsetX, y: e.offsetY }; draw(); });
+canvas.addEventListener('mouseleave', () => { pointer = null; draw(); });
 run();
 ```
 

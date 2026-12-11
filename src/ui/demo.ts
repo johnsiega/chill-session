@@ -4,7 +4,7 @@ import { CELL } from '../room/grid';
 import { buildScene, coverAt } from '../room/scene';
 import { loadSheets, CREATURES } from '../room/skeleton';
 import { bpmFor, stepMs } from '../room/tempo';
-import { paint } from '../room/render';
+import { paint, type Pointer } from '../room/render';
 
 export async function mountDemo(el: HTMLElement, model: RoomModel) {
   const fans = model.artists.slice(0, 4).map((a) => a.name);
@@ -14,6 +14,12 @@ export async function mountDemo(el: HTMLElement, model: RoomModel) {
     <p class="credit">Skeleton and clothing sprites from the Liberated Pixel Cup by Johannes Sjölund (wulax) and contributors, CC BY-SA 3.0 / GPL 3, recoloured. Creatures: little weirdos by pebonius, CC0.</p>`;
   const canvas = el.querySelector('canvas')!;
   const stage = el.querySelector<HTMLElement>('.stage')!;
+  const fit = el.querySelector<HTMLElement>('.fit')!;
+  new ResizeObserver(() => {
+    const s = Math.min(1, el.clientWidth / 1120);
+    stage.style.transform = `scale(${s})`;
+    Object.assign(fit.style, { width: `${1120 * s}px`, height: `${980 * s}px`, overflow: 'hidden' });
+  }).observe(el);
   canvas.setAttribute('aria-label', `A room drawn in text. You are a dancing skeleton, joined by ${fans.map((f, i) => `a ${CREATURES[i]} (${f} fan)`).join(', ')}.`);
 
   albums.forEach((album, i) => {
@@ -29,7 +35,10 @@ export async function mountDemo(el: HTMLElement, model: RoomModel) {
   const ctx = canvas.getContext('2d')!;
   const bpm = bpmFor(model.nowPlaying);
   let step = 0;
-  const draw = () => paint(ctx, buildScene({ names: model.artists.map((a) => a.name), fans, track: model.nowPlaying?.trackName ?? null, covers: albums.length, step }), sheets, fans.length, bpm ? step : null, null);
+  let pointer: Pointer = null;
+  const draw = () => paint(ctx, buildScene({ names: model.artists.map((a) => a.name), fans, track: model.nowPlaying?.trackName ?? null, covers: albums.length, step }), sheets, fans.length, bpm ? step : null, pointer);
+  canvas.addEventListener('mousemove', (e) => { pointer = { x: e.offsetX, y: e.offsetY }; draw(); });
+  canvas.addEventListener('mouseleave', () => { pointer = null; draw(); });
   draw();
   if (bpm) setInterval(() => { step++; draw(); }, stepMs(bpm));
 }
