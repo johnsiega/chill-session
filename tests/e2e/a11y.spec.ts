@@ -29,3 +29,13 @@ test('the player with a song list has no serious or critical axe violations', as
   expect(await serious(page)).toEqual([]);
 });
 
+
+test('the now-playing view has no serious or critical axe violations', async ({ page }) => {
+  await stubSpotify(page); await page.goto('/?room=me');
+  await page.locator('.fan').first().click();
+  await load(page, 'First Light');
+  await page.getByRole('button', { name: /02 Halfway/ }).click();
+  await page.evaluate(() => (window as unknown as { __sdk: { player: { emit(e: string, d: unknown): void } } }).__sdk.player.emit('player_state_changed', { paused: false, position: 1000, duration: 185_000, track_window: { current_track: { uri: 'spotify:track:tr2', name: 'Halfway' } } }));
+  await expect(page.locator('.now-title')).toBeVisible();
+  expect(await serious(page)).toEqual([]);
+});

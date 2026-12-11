@@ -32,6 +32,9 @@ test('the live room logs no console errors', async ({ page }) => {
   await page.locator('.fan').first().click();
   await load(page, 'First Light');
   await expect(page.locator('.tracks button')).toHaveCount(3);
+  await page.getByRole('button', { name: /02 Halfway/ }).click();
+  await page.evaluate(() => (window as unknown as { __sdk: { player: { emit(e: string, d: unknown): void } } }).__sdk.player.emit('player_state_changed', { paused: false, position: 1000, duration: 185_000, track_window: { current_track: { uri: 'spotify:track:tr2', name: 'Halfway' } } }));
+  await expect(page.locator('.now-title')).toBeVisible();
   expect(errors).toEqual([]);
 });
 
