@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { stubNetwork } from './helpers';
-import { stubSpotify } from './spotify';
+import { stubSpotify, load } from './spotify';
 
 test('landing page loads with its title and no console errors', async ({ page }) => {
   const errors: string[] = [];
@@ -30,7 +30,7 @@ test('the live room logs no console errors', async ({ page }) => {
   await stubSpotify(page);
   await page.goto('/?room=me');
   await page.locator('.fan').first().click();
-  await page.getByRole('button', { name: 'Load First Light into the player' }).click();
+  await load(page, 'First Light');
   await expect(page.locator('.tracks button')).toHaveCount(3);
   expect(errors).toEqual([]);
 });

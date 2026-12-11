@@ -7,7 +7,7 @@ import logoUrl from '../assets/spotify/logo-white.svg';
 
 const make = <K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> = {}) => Object.assign(document.createElement(tag), props);
 
-export function mountPlayer(host: HTMLElement, playback: Playback | null) {
+export function mountPlayer(host: HTMLElement, playback: Playback | null, _sheets: Map<string, HTMLImageElement>) {
   const box = make('section', { className: 'player framed' });
   box.setAttribute('aria-label', 'Player');
   const body = make('div', { className: 'scroll' });
@@ -82,6 +82,7 @@ export function mountPlayer(host: HTMLElement, playback: Playback | null) {
   render();
 
   return {
+    setCreature(_c: string) {},
     show(r: Release, ts: Track[]) { release = r; tracks = ts; render(); },
     fail(p: Problem) { release = null; tracks = []; body.replaceChildren(Object.assign(make('p', { textContent: messageFor(p) }), { role: 'alert' })); },
   };

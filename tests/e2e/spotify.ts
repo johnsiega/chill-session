@@ -1,5 +1,5 @@
 // Stands in for every Spotify host: sign-in, the token endpoint, the Web API and the Web Playback SDK.
-import type { Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { stubNetwork } from './helpers';
 
 const link = (kind: string, id: string) => ({ external_urls: { spotify: `https://open.spotify.com/${kind}/${id}` } });
@@ -61,4 +61,13 @@ export async function stubSpotify(page: Page, o: StubOptions = {}) {
   });
   await page.route('https://sdk.scdn.co/spotify-player.js', (r) => r.fulfill({ contentType: 'text/javascript', body: fakeSdk(o.sdk ?? 'premium') }));
   return { plays };
+}
+
+/** Brings a release to the crate's front if needed, then loads it into the player. */
+export async function load(page: Page, name: string) {
+  const spine = page.getByRole('button', { name: `Bring ${name} to the front` });
+  const front = page.getByRole('button', { name: `Load into player: ${name}` });
+  await expect(page.locator('.front')).toBeVisible();
+  if (await spine.count()) await spine.click();
+  await front.click();
 }

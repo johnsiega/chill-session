@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { stubSpotify } from './spotify';
+import { stubSpotify, load } from './spotify';
 
 const sdk = (page: Page) => page.evaluate(() => (window as unknown as { __sdk: { calls: string[] } }).__sdk.calls);
 const emit = (page: Page, state: unknown) => page.evaluate((s) => (window as unknown as { __sdk: { player: { emit(e: string, d: unknown): void } } }).__sdk.player.emit('player_state_changed', s), state);
@@ -11,7 +11,7 @@ test('the player waits for an album, lists its songs, and plays the clicked song
   await page.locator('.fan').first().click();
   const player = page.getByRole('region', { name: 'Player' });
   await expect(player).toContainText('Pick an album');
-  await page.getByRole('button', { name: 'Load First Light into the player' }).click();
+  await load(page, 'First Light');
   await expect(player.locator('.tracks button')).toHaveText([/^01 Opening\s*3:05$/, /^02 Halfway\s*3:05$/, /^03 Closing\s*3:05$/]);
   await expect(player.getByRole('link', { name: 'First Light', exact: true })).toHaveAttribute('href', 'https://open.spotify.com/album/al1');
   await expect(player.getByRole('img', { name: 'Spotify', exact: true })).toBeVisible();
@@ -32,7 +32,7 @@ test('closing the panel keeps the music going, and reopening shows the same rele
   await stubSpotify(page);
   await page.goto('/?room=me');
   await page.locator('.fan').first().click();
-  await page.getByRole('button', { name: 'Load First Light into the player' }).click();
+  await load(page, 'First Light');
   await page.getByRole('region', { name: 'Player' }).getByRole('button', { name: /02 Halfway/ }).click();
   await emit(page, halfway);
   await page.keyboard.press('Escape');
@@ -46,7 +46,7 @@ test('a free account sees the Premium notice and cannot start songs', async ({ p
   await stubSpotify(page, { sdk: 'free' });
   await page.goto('/?room=me');
   await page.locator('.fan').first().click();
-  await page.getByRole('button', { name: 'Load First Light into the player' }).click();
+  await load(page, 'First Light');
   const player = page.getByRole('region', { name: 'Player' });
   await expect(player).toContainText('Playing here needs Spotify Premium.');
   await expect(player.locator('.tracks button').first()).toBeDisabled();
@@ -57,7 +57,7 @@ test('a paused song stills the room and a playing one starts it, at the room’s
   await page.goto('/?room=me');
   await expect(page.getByRole('button', { name: 'Pause motion' })).toBeVisible();
   await page.locator('.fan').first().click();
-  await page.getByRole('button', { name: 'Load First Light into the player' }).click();
+  await load(page, 'First Light');
   await emit(page, { ...halfway, paused: true });
   await expect(page.getByRole('button', { name: 'Pause motion' })).toBeHidden(); // paused song → still room, by the existing rule
   await emit(page, halfway);
@@ -68,7 +68,7 @@ test('a song Spotify refuses leaves you signed in and the player usable', async 
   await stubSpotify(page, { fail: { '/me/player/play': { status: 403, body: { error: { status: 403, reason: 'UNKNOWN' } } } } });
   await page.goto('/?room=me');
   await page.locator('.fan').first().click();
-  await page.getByRole('button', { name: 'Load First Light into the player' }).click();
+  await load(page, 'First Light');
   const player = page.getByRole('region', { name: 'Player' });
   await player.getByRole('button', { name: /02 Halfway/ }).click();
   await expect(player).toContainText("Spotify didn't answer. Try again later.");

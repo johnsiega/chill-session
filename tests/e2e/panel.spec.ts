@@ -2,27 +2,62 @@ import { test, expect, type Page } from '@playwright/test';
 import { stubSpotify, ARTISTS } from './spotify';
 
 const roomAndSide = async (page: Page) => ({ room: (await page.locator('canvas.room').boundingBox())!, side: (await page.locator('.side').boundingBox())! });
+const crate = (page: Page) => page.getByRole('region', { name: 'Albums and singles' });
 
-test('clicking a fan slides the room left and fills the album box: albums, then singles, from every page', async ({ page }) => {
+test('clicking a fan slides the room left and fills the crate: newest album in front, the rest as spines', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 900 });
   await stubSpotify(page);
   await page.goto('/?room=me');
   const before = (await page.locator('canvas.room').boundingBox())!;
   await page.locator('.fan').first().click();
-  const box = page.getByRole('region', { name: 'Albums and singles' });
+  const box = crate(page);
   await expect(box.getByRole('heading', { level: 2 })).toHaveText(ARTISTS[0].name);
-  await expect(box.getByRole('heading', { level: 3 })).toHaveText(['Albums', 'Singles and EPs']);
-  await expect(box.locator('.releases a')).toHaveText(['Second Wind', 'First Light', 'Night Bus']);
-  await expect(box.getByRole('button', { name: 'Load Second Wind into the player' })).toBeVisible();
+  await expect(box.locator('.front .name')).toHaveText('Second Wind');
+  await expect(box.locator('.front .year')).toHaveText('2022');
+  await expect(box.locator('.spine .n')).toHaveText(['First Light', 'Night Bus']);
+  await expect(box.getByRole('group', { name: 'Jump to' }).getByRole('button')).toHaveText(['Albums', 'Singles and EPs']);
+  await expect(box.getByRole('button', { name: 'Load into player: Second Wind' })).toBeVisible();
   await expect.poll(async () => { const { room, side } = await roomAndSide(page); return room.x + room.width <= side.x + 1 && room.width < before.width; }).toBe(true);
   await expect(box.locator('.frame.top')).toHaveText(/^\+[=#]+\+$/);
+});
+
+test('a spine lifts on hover with the record peeking out, and a click brings it to the front', async ({ page }) => {
+  await stubSpotify(page);
+  await page.goto('/?room=me');
+  await page.locator('.fan').first().click();
+  const box = crate(page), spine = box.getByRole('button', { name: 'Bring First Light to the front' });
+  await spine.hover();
+  await expect(spine).toHaveClass(/lifted/);
+  await expect(box.locator('canvas.peek')).toBeVisible();
+  await spine.click();
+  await expect(box.locator('.front .name')).toHaveText('First Light');
+  await expect(box.locator('.spine .n')).toHaveText(['Second Wind', 'Night Bus']);
+});
+
+test('arrow keys flip the crate and the tabs jump to a group', async ({ page }) => {
+  await stubSpotify(page);
+  await page.goto('/?room=me');
+  await page.locator('.fan').first().click();
+  const box = crate(page), front = box.locator('.front .name');
+  await box.locator('.load').focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(front).toHaveText('First Light');
+  await page.keyboard.press('ArrowDown');
+  await expect(front).toHaveText('Night Bus');
+  await page.keyboard.press('ArrowUp');
+  await expect(front).toHaveText('First Light');
+  await box.getByRole('button', { name: 'Singles and EPs' }).click();
+  await expect(front).toHaveText('Night Bus');
+  await expect(box.getByRole('button', { name: 'Singles and EPs' })).toHaveAttribute('aria-pressed', 'true');
+  await box.getByRole('button', { name: 'Albums' }).click();
+  await expect(front).toHaveText('Second Wind');
 });
 
 test('Escape slides the room back, centred, and returns focus to the artist', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 900 });
   await stubSpotify(page);
   await page.goto('/?room=me');
-  const artist = page.getByRole('list', { name: 'Room inventory' }).getByRole('button', { name: ARTISTS[1].name });
+  const artist = page.locator(`[data-artist="${ARTISTS[1].id}"]`);
   await artist.focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('.albums h2')).toBeFocused();
@@ -43,31 +78,34 @@ test('the Close button closes the panel too', async ({ page }) => {
   await expect(page.locator('.side')).toBeHidden();
 });
 
-test('on a phone the album box stacks under the room without sideways scrolling', async ({ page }) => {
+test('on a phone the crate stacks under the room, and a tap brings a record to the front', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await stubSpotify(page);
   await page.goto('/?room=me');
   await page.locator('.fan').first().click();
-  await expect(page.locator('.releases a')).toHaveCount(3);
+  await expect(page.locator('.spine')).toHaveCount(2);
   const { room, side } = await roomAndSide(page);
   expect(side.y).toBeGreaterThanOrEqual(room.y + room.height - 1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  await page.getByRole('button', { name: 'Bring Night Bus to the front' }).click();
+  await expect(page.locator('.front .name')).toHaveText('Night Bus');
 });
 
 for (const [width, radius] of [[1280, 8], [390, 4]] as const) {
-  test(`album box covers are unaltered with ${radius}px corners at ${width}px wide`, async ({ page }) => {
+  test(`the front cover is unaltered with ${radius}px corners at ${width}px wide`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await stubSpotify(page);
     await page.goto('/?room=me');
     await page.locator('.fan').first().click();
-    const img = page.locator('.release img').first();
+    const img = page.locator('.front-cover img');
     await img.scrollIntoViewIfNeeded();
+    await expect(page.locator('.front-cover')).toHaveAttribute('href', 'https://open.spotify.com/album/al2');
     expect(await img.evaluate((e) => { const s = getComputedStyle(e), r = e.getBoundingClientRect(); return { transform: s.transform, filter: s.filter, opacity: s.opacity, radius: parseFloat(s.borderTopLeftRadius), square: Math.abs(r.width - r.height) < 0.5, onTop: document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === e }; }))
       .toEqual({ transform: 'none', filter: 'none', opacity: '1', radius, square: true, onTop: true });
   });
 }
 
-test('a used-up quota shows its message in the album box, and the room stays', async ({ page }) => {
+test('a used-up quota shows its message in the crate, and the room stays', async ({ page }) => {
   await stubSpotify(page, { fail: { '/artists/ar1/albums': { status: 429, body: { reason: 'QUOTA_EXCEEDED' } } } });
   await page.goto('/?room=me');
   await page.locator('.fan').first().click();
@@ -75,7 +113,7 @@ test('a used-up quota shows its message in the album box, and the room stays', a
   await expect(page.locator('a.cover')).toHaveCount(3);
 });
 
-test('the demo room opens the album box too (empty until Task 8 saves its data)', async ({ page }) => {
+test('the demo room opens the crate too (empty until /save-demo fills it)', async ({ page }) => {
   await stubSpotify(page, { signedIn: false });
   await page.goto('/?room=demo');
   await page.locator('.fan').first().click();

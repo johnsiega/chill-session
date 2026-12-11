@@ -65,8 +65,8 @@ export async function mountRoom(el: HTMLElement, model: RoomModel, source: Sourc
   });
 
   const sheets = await loadSheets();
-  const panel = mountPanel(layout, source);
-  mountInventory(col, stage, crew, model.albums, (m) => void panel.open(m.artist));
+  const panel = mountPanel(layout, source, sheets);
+  mountInventory(col, stage, crew, model.albums, (m) => void panel.open(m.artist, m.creature));
 
   const ctx = canvas.getContext('2d')!;
   let rug: Rug = model.nowPlaying;

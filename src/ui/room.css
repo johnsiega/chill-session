@@ -36,15 +36,25 @@ button:disabled { color: #aaa; border-color: #666; cursor: default; }
 .frame.top { top: 0; left: 0; } .frame.bottom { bottom: 0; left: 0; }
 .frame.left { top: 1.5em; left: 0; } .frame.right { top: 1.5em; right: 0; }
 .frame.probe { visibility: hidden; top: 0; left: 0; }
-.albums { display: grid; grid-template-rows: auto minmax(0, 1fr); background: #000; }
-.albums .frame, .albums h2, .albums h2 a, .albums h3 { color: #ff3b30; }
+.albums { display: grid; grid-template-rows: auto auto minmax(0, 1fr); background: #000; }
+.albums .frame, .albums h2, .albums h2 a { color: #ff3b30; }
 .albums h2 { margin: 0 0 0.5rem; }
-.albums .scroll { overflow-y: auto; }
-.releases { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 1rem; }
-.release { display: block; width: 100%; padding: 0; border: 0; background: none; }
-.release img { display: block; width: 100%; aspect-ratio: 1; border-radius: 4px; }
-@media (min-width: 1024px) { .release img { border-radius: 8px; } }
-.releases a { display: block; margin-top: 0.25rem; color: #fff; overflow-wrap: anywhere; }
+.tabs { display: flex; gap: 1ch; margin-bottom: 0.5rem; }
+.tabs button { padding: 0.1rem 0.75ch; border-color: #ff3b30; color: #ff3b30; }
+.tabs button[aria-pressed="true"] { background: #ff3b30; color: #000; }
+.crate { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 0.75rem; min-height: 0; }
+.spines { position: relative; overflow-y: auto; padding-top: 2.75rem; min-height: 5rem; }
+.spine-list { list-style: none; margin: 0; padding: 0; }
+.spine { display: flex; width: 100%; padding: 0; border: 0; background: none; white-space: nowrap; overflow: hidden; text-align: left; transition: transform 0.15s; user-select: none; }
+.spine .fill { flex: 1; min-width: 0; overflow: hidden; color: #999; }
+.spine.lifted { transform: translateY(-0.4em); }
+.peek { position: absolute; pointer-events: none; image-rendering: pixelated; }
+.front { display: grid; grid-template-columns: minmax(96px, 160px) 1fr; gap: 1rem; align-items: end; }
+.front-cover img { display: block; width: 100%; aspect-ratio: 1; border-radius: 4px; }
+@media (min-width: 1024px) { .front-cover img { border-radius: 8px; } }
+.front-info { display: grid; gap: 0.25rem; justify-items: start; }
+.front-info .name { color: #fff; font-weight: bold; overflow-wrap: anywhere; }
+.front-info .year { color: #999; }
 .player { background: #191414; color: #fff; }
 .player .head { display: grid; grid-template-columns: 96px 1fr auto; gap: 0.75rem; align-items: start; }
 .player .cover-link img { display: block; width: 96px; height: 96px; border-radius: 4px; }

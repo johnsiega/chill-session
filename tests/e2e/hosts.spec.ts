@@ -1,7 +1,7 @@
 // tests/e2e/hosts.spec.ts
 import { test, expect } from '@playwright/test';
 import { stubNetwork } from './helpers';
-import { stubSpotify } from './spotify';
+import { stubSpotify, load } from './spotify';
 
 const ALLOWED = new Set(['127.0.0.1:4173', 'i.scdn.co', 'accounts.spotify.com', 'api.spotify.com', 'sdk.scdn.co']);
 
@@ -20,7 +20,7 @@ test('the live room plays a song and only contacts allow-listed hosts', async ({
   const spotify = await stubSpotify(page, { expired: true });
   await page.goto('/?room=me');
   await page.locator('.fan').first().click();
-  await page.getByRole('button', { name: 'Load First Light into the player' }).click();
+  await load(page, 'First Light');
   await page.getByRole('region', { name: 'Player' }).getByRole('button', { name: /02 Halfway/ }).click();
   await expect.poll(() => spotify.plays.length).toBe(1);
   expect([...hosts].filter((h) => !ALLOWED.has(h))).toEqual([]);
