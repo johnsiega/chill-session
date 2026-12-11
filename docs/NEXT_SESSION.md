@@ -2,6 +2,22 @@
 
 Branch `phase-1`. Nothing has been pushed and there's no GitHub repo yet; ask John before creating one.
 
+## Start here (John's nitpicks, 2026-12-11; no app code changed for these yet)
+Mocks: `docs/mockups/2026-12-11-nitpicks.html`, opened through the dev server at http://127.0.0.1:5173/docs/mockups/2026-12-11-nitpicks.html. Get John's yes on them before building.
+
+1. The welcome takes the whole screen. Not a card under the room.
+2. The name wallpaper fills the whole page.
+3. Clicking a wall cover opens that album in the player. It does not go to Spotify.
+4. Drop the "Your room" list; the room already shows it.
+5. The albums and singles crate is much bigger.
+6. Now playing is much bigger.
+7. One click on an album loads it and shows only its songs. No "Load into player" button, no tabs left over.
+8. The landing page is redesigned.
+
+Inferences in the mock, to confirm: "On the wall" is dropped too; Rename and "Back to roster" move to the crate header (keyboard and touch need them once the list goes); each wall frame gets an `[open spotify]` link, because Spotify requires a link back with the artwork (the artwork itself need not be it). `covers.spec` and the wall tests assume the cover is the link and will need updating.
+
+Skills John asked to use for the build: https://github.com/miqdadbadjuber/anti-slop and https://www.ui-skills.com/skills/jakubkrehel/better-ui, with frontend-design.
+
 ## Done
 - **Phase 0:** done; Gate 0 approved.
 - **Phase 1 art:** 16 Rowdy assets are approved in `art/kits/rowdy/`: 4 mascot poses, 5 NPCs, and 7 props (album-easel, turntable, couch, amp-stack, record-crate, guitar-stand, beanbag).

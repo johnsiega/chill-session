@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chill Session: nitpick mocks</title>
+<!-- A mock, not the app. Open it through the dev server: it borrows the room art from /src. -->
+<!-- Direction: the typed room John chose. Black and monospace because the room is typed text;
+     the name wallpaper is its identity; red marks the crate, yellow marks the welcome only. -->
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #000; color: #fff; font: 18px/1.5 Consolas, "Cascadia Mono", monospace; min-height: 100vh; }
+  #wall { position: fixed; inset: 0; overflow: hidden; margin: 0; color: #333; white-space: pre; font: bold 14px/42px Consolas, monospace; z-index: -1; user-select: none; }
+  button { font: inherit; color: #fff; background: #000; border: 2px solid #fff; min-height: 48px; padding: 0.4rem 1.25rem; cursor: pointer; }
+  button:focus-visible, a:focus-visible { outline: 3px dashed #fff; outline-offset: 3px; }
+  @media (hover: hover) { button:hover { background: #fff; color: #000; } }
+  .primary { background: #fff; color: #000; font-weight: bold; }
+  main { min-height: 100vh; padding: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; }
+  .title { font: bold clamp(7px, 1.25vw, 22px)/1.1 Consolas, monospace; margin: 0; white-space: pre; }
+  .row { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; align-items: center; }
+  .panel { background: #000; border: 2px solid #fff; border-radius: 0; }
+  canvas { image-rendering: pixelated; }
+
+  /* room */
+  .room { position: relative; width: min(100%, 1120px, 118vh); container-type: inline-size; }
+  .room > canvas { width: 100%; height: auto; display: block; }
+  .cover { position: absolute; width: 9.4%; aspect-ratio: 1; padding: 0; border: 0; border-radius: 8px; min-height: 0; }
+  .art { display: grid; place-items: center; text-align: center; border-radius: 8px; color: #fff; font: bold 14px/1.2 Consolas, monospace; padding: 6px; aspect-ratio: 1; }
+  .cover .art { width: 100%; font-size: 1.1cqw; }
+  .tags { position: absolute; display: flex; flex-direction: column; font-size: max(12px, 1.2cqw); line-height: 1.4; width: 12%; text-align: center; }
+  .tags button, .tags a { all: unset; cursor: pointer; color: #ccc; background: #000; }
+  .fan { position: absolute; width: 9%; height: 11%; background: transparent; border: 0; padding: 0; min-height: 0; }
+  @media (hover: hover) { .fan:hover { background: transparent; outline: 2px dashed #fff; } }
+
+  /* welcome */
+  .s-welcome { background: radial-gradient(ellipse 60% 70% at 50% 0%, #3a2c00 0%, #000 70%); }
+  .title, .say { background: #000; padding: 4px 16px; }
+  .lineup { display: flex; gap: 2vw; flex-wrap: wrap; justify-content: center; align-items: flex-end; }
+  .lineup figure { margin: 0; text-align: center; animation: drop 0.5s both; animation-delay: calc(var(--n) * 0.25s); }
+  .lineup canvas { width: clamp(96px, 14vw, 230px); height: clamp(96px, 14vw, 230px); }
+  .lineup figcaption { border: 2px solid #fff; background: #000; padding: 4px 12px; }
+  @keyframes drop { from { opacity: 0; transform: translateY(-40px); } }
+  @media (prefers-reduced-motion: reduce) { .lineup figure { animation: none; } }
+  .pitch { display: flex; flex-direction: column; align-items: center; gap: 24px; }
+  @media (min-width: 1200px) {
+    .s-landing { flex-direction: row; gap: 3vw; }
+    .s-landing .title { font-size: 0.72vw; }
+    .s-landing .room { width: min(52vw, 108vh); }
+  }
+  .say { color: #ffd25a; font-size: clamp(20px, 2.4vw, 34px); font-weight: bold; text-align: center; margin: 0; max-width: 40ch; }
+
+  /* crate and album: full width views */
+  .view { width: min(100%, 1500px); background: #000; border: 2px solid var(--line, #ff3b30); padding: clamp(12px, 2vw, 32px); display: grid; gap: 20px; }
+  .head { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  .head h2 { margin: 0; font-size: clamp(28px, 3vw, 48px); color: #ff3b30; margin-right: auto; }
+  .head canvas { width: 96px; height: 96px; }
+  .tabs button { border-color: #ff3b30; color: #ff3b30; } .tabs button[aria-pressed="true"] { background: #ff3b30; color: #000; }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+  .spines { list-style: none; margin: 0; padding: 0; max-height: 62vh; overflow-y: auto; }
+  .spines button { width: 100%; text-align: left; border: 0; border-bottom: 2px solid #444; display: flex; justify-content: space-between; gap: 12px; min-height: 60px; font-size: clamp(18px, 1.8vw, 28px); transition: padding-left 0.15s; }
+  .spines button .y { color: #999; }
+  .spines button.up { padding-left: 2.5rem; border-bottom-color: #ff3b30; }
+  .front { text-align: center; display: grid; gap: 8px; justify-items: center; position: relative; }
+  .front .art { width: min(100%, 52vh); font-size: 28px; position: relative; z-index: 1; }
+  .sleeve { position: relative; width: min(100%, 52vh); padding-top: 70px; }
+  .sleeve .art { width: 100%; }
+  .record { aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #000 0 2.5%, #ff3b30 3% 17%, #000 18%, transparent 19%), repeating-radial-gradient(circle, #111 0 5px, #2c2c2c 6px 8px); }
+  .sleeve .record { position: absolute; width: 80%; left: 10%; top: 0; }
+
+  .album { --line: #fff; }
+  .nowart { width: min(100%, 460px); }
+  .nowart .art { width: 100%; font-size: 34px; }
+  .left { display: grid; justify-items: center; gap: 12px; text-align: center; }
+  .left a { color: #fff; font-weight: bold; }
+  .tracks { list-style: none; margin: 0; padding: 0; max-height: 70vh; overflow-y: auto; }
+  .tracks button { width: 100%; display: flex; justify-content: space-between; border: 0; border-bottom: 2px solid #333; font-size: clamp(18px, 1.6vw, 24px); min-height: 56px; text-align: left; gap: 12px; }
+  .tracks button[aria-current="true"] { background: #fff; color: #000; }
+  .deck { display: flex; gap: 20px; align-items: center; }
+  .deck canvas { width: 140px; height: 140px; }
+  .deck .record { width: 140px; }
+  .deck.on .record { animation: spin 1.8s linear infinite; background-image: radial-gradient(circle, #000 0 2.5%, #ff3b30 3% 17%, #000 18%, transparent 19%), conic-gradient(transparent 0 20%, #fff3 25%, transparent 30%), repeating-radial-gradient(circle, #111 0 5px, #2c2c2c 6px 8px); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .deck.on .record { animation: none; } }
+
+  .roster { background: #000; border: 2px solid #fff; padding: 20px; text-align: center; width: min(100%, 1120px); }
+  .roster h2 { margin: 0 0 12px; }
+  .roster button { display: grid; justify-items: center; padding: 8px; min-width: 110px; }
+  .roster canvas { width: 80px; height: 80px; }
+
+  nav { position: fixed; left: 8px; bottom: 8px; display: flex; gap: 4px; flex-wrap: wrap; z-index: 9; max-width: calc(100% - 16px); }
+  nav button { font-size: 13px; min-height: 44px; padding: 0 10px; border-color: #666; color: #ccc; }
+  main { padding-bottom: 72px; }
+  @media (max-width: 800px) { .two { grid-template-columns: minmax(0, 1fr); } .front { order: -1; } .spines, .tracks { max-height: none; } }
+</style>
+</head>
+<body>
+<pre id="wall" aria-hidden="true"></pre>
+<main></main>
+<nav aria-label="Mock screens (not part of the app)"></nav>
+<script type="module">
+import { buildScene, coverAt, wallpaperRow, FAN_SPOTS } from '/src/room/scene.ts';
+import { CELL, project } from '/src/room/grid.ts';
+import { loadSheets, drawSkeleton, drawCreature, YOU } from '/src/room/skeleton.ts';
+import { TITLE } from '/src/room/title.ts';
+
+const sheets = await loadSheets();
+const main = document.querySelector('main');
+const CREW = [['ghost', 'Kendrick Lamar'], ['cat', 'Hev Abi'], ['frog', 'Future'], ['raptor', 'Isaiah Rashad'], ['gelatine', 'Oasis']];
+// Placeholder squares stand in for Spotify cover art. The app shows the real covers, untouched.
+const COLORS = ['#7a2230', '#1f4e79', '#4d5d23', '#5b3a78', '#7d4a12', '#1d5f5a', '#6b1f5e', '#444'];
+const ALBUMS = [['Definitely Maybe', 1994], ['(What\'s the Story) Morning Glory?', 1995], ['Be Here Now', 1997], ['Standing on the Shoulder of Giants', 2000], ['Heathen Chemistry', 2002], ['Don\'t Believe the Truth', 2005], ['Dig Out Your Soul', 2008], ['Knebworth 1996', 2021]];
+const TRACKS = [['Hello', '3:21'], ['Roll With It', '3:59'], ['Wonderwall', '4:18'], ['Don\'t Look Back in Anger', '4:48'], ['Hey Now!', '5:41'], ['Some Might Say', '5:29'], ['Cast No Shadow', '4:51'], ['She\'s Electric', '3:40'], ['Morning Glory', '5:03'], ['Champagne Supernova', '7:27']];
+let screen = 'landing', album = 1, song = -1;
+
+const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+const art = (i, label = 'cover placeholder: ' + ALBUMS[i][0]) => el('div', { className: 'art', textContent: label, style: `background:${COLORS[i]}` });
+const title = () => el('pre', { className: 'title', textContent: TITLE.join('\n'), ariaLabel: 'Chill Session', role: 'img' });
+const creature = (id) => { const c = el('canvas', { width: 108, height: 108 }); drawCreature(c.getContext('2d'), sheets.get(id), 54, 102); return c; };
+const btn = (text, onclick, className = '') => el('button', { type: 'button', textContent: text, onclick, className });
+
+function room({ crew = true, covers = true } = {}) {
+  const grid = buildScene({ names: [], fans: crew ? CREW.map((c) => c[1]) : [], track: 'Wonderwall', covers: covers ? 3 : 0, step: 1 });
+  const TOP = 7; // the rows above this hold only the title, which the page types itself
+  const canvas = el('canvas', { width: grid.w * CELL.w, height: (grid.h - TOP) * CELL.h });
+  const ctx = canvas.getContext('2d');
+  ctx.textBaseline = 'top';
+  ctx.translate(0, -TOP * CELL.h);
+  ctx.font = 'bold 14px Consolas, monospace';
+  grid.cells.forEach(({ ch, color }, n) => {
+    const row = Math.floor(n / grid.w);
+    if (ch === ' ' || row < TOP) return;
+    ctx.fillStyle = color;
+    ctx.fillText(ch, (n % grid.w) * CELL.w, row * CELL.h);
+  });
+  const at = (spot) => { const [c, r] = project(...spot); return [c * CELL.w, r * CELL.h + 8]; };
+  drawSkeleton(ctx, sheets, YOU, 0, ...at([3, 9, 3]));
+  if (crew) FAN_SPOTS.forEach((spot, n) => drawCreature(ctx, sheets.get(CREW[n][0]), ...at(spot)));
+  const box = el('div', { className: 'room' }, canvas);
+  const pct = (px, total) => (100 * px) / total + '%';
+  if (covers) [0, 1, 2].forEach((i) => {
+    const [c, r] = coverAt(i);
+    const x = pct(c * CELL.w, canvas.width);
+    const cover = btn('', () => open(i), 'cover');
+    cover.ariaLabel = 'Play ' + ALBUMS[i][0];
+    cover.style.cssText = `left:${x};top:${pct((r - TOP) * CELL.h, canvas.height)}`;
+    cover.append(art(i, ALBUMS[i][0]));
+    const tags = el('div', { className: 'tags' }, el('a', { href: 'https://open.spotify.com', textContent: '[open spotify]' }), btn('[swap]'));
+    tags.style.cssText = `left:${x};top:${pct((r - TOP + 8.6) * CELL.h, canvas.height)}`;
+    box.append(cover, tags);
+  });
+  if (crew) FAN_SPOTS.forEach((spot, n) => {
+    const [x, y] = at(spot);
+    const fan = btn('', () => go('crate'), 'fan');
+    fan.ariaLabel = CREW[n][1];
+    fan.style.cssText = `left:calc(${pct(x, canvas.width)} - 4.5%);top:calc(${pct(y - TOP * CELL.h, canvas.height)} - 11%)`;
+    box.append(fan);
+  });
+  return box;
+}
+
+const open = (i) => { album = i; song = -1; go('album'); };
+
+const SCREENS = {
+  landing: () => {
+    const view = el('div', { className: 'row' }, btn('Connect Spotify', () => go('welcome'), 'primary'), btn('Peek at John\'s room', () => go('room')));
+    const hero = room({ crew: true, covers: false });
+    return [el('div', { className: 'pitch' }, title(), el('p', { className: 'say', textContent: 'A room made of your Spotify taste.' }), view), hero];
+  },
+  welcome: () => [
+    title(),
+    el('p', { className: 'say', textContent: 'These are your top 5 artists from the last 6 months on Spotify.' }),
+    el('div', { className: 'lineup' }, ...CREW.map(([id, name], n) => el('figure', { style: `--n:${n}` }, creature(id), el('figcaption', { textContent: name })))),
+    el('p', { textContent: 'Click one in the room to dig through their records.' }),
+    el('div', { className: 'row' }, btn('Walk in', () => go('room'), 'primary')),
+  ],
+  room: () => {
+    const roster = el('section', { className: 'roster' }, el('h2', { textContent: 'Roster' }), el('div', { className: 'row' },
+      ...['horseman', 'spook', 'pinkman', 'rockman', 'skull', 'stareyes', 'walter'].map((id) => el('button', { type: 'button' }, creature(id), id[0].toUpperCase() + id.slice(1)))));
+    return [title(), room(), roster];
+  },
+  crate: () => {
+    const front = el('div', { className: 'front' });
+    const show = (i, li) => {
+      front.replaceChildren(el('div', { className: 'sleeve' }, el('div', { className: 'record' }), art(i)), el('strong', { textContent: `${ALBUMS[i][0]} (${ALBUMS[i][1]})` }));
+      list.querySelectorAll('button').forEach((b, n) => b.classList.toggle('up', n === i));
+    };
+    const list = el('ul', { className: 'spines' }, ...ALBUMS.map(([name, year], i) => {
+      const b = btn('', () => open(i));
+      b.append(el('span', { textContent: name }), el('span', { className: 'y', textContent: year }));
+      b.onmouseenter = b.onfocus = () => show(i);
+      return el('li', {}, b);
+    }));
+    queueMicrotask(() => show(album));
+    const view = el('section', { className: 'view' },
+      el('div', { className: 'head' }, creature('gelatine'), el('h2', { textContent: 'Oasis' }), btn('Rename'), btn('Back to roster'), btn('[x] Close', () => go('room'))),
+      el('div', { className: 'row tabs', style: 'justify-content:flex-start' }, el('button', { textContent: 'Albums', ariaPressed: 'true' }), el('button', { textContent: 'Singles and EPs', ariaPressed: 'false' })),
+      el('div', { className: 'two' }, list, front));
+    return [view];
+  },
+  album: () => {
+    const playing = song >= 0;
+    const deck = el('div', { className: 'deck' + (playing ? ' on' : '') }, creature('gelatine'), el('div', { className: 'record' }));
+    const left = el('div', { className: 'left' }, deck,
+      el('div', { className: 'nowart' }, art(album)),
+      el('a', { href: 'https://open.spotify.com', textContent: ALBUMS[album][0] + ' (open in Spotify)' }),
+      el('span', { textContent: 'Oasis' }),
+      el('span', { textContent: playing ? `[||]  ${TRACKS[song][0]}  ----------  0:06 / ${TRACKS[song][1]}` : 'Pick a song.' }),
+      el('img', { src: '/src/assets/spotify/logo-white.svg', alt: 'Spotify', width: 100 }));
+    const list = el('ol', { className: 'tracks' }, ...TRACKS.map(([name, len], i) => {
+      const b = btn('', () => { song = i; render(); });
+      b.append(el('span', { textContent: `${String(i + 1).padStart(2, '0')}  ${name}` }), el('span', { textContent: len }));
+      if (i === song) b.setAttribute('aria-current', 'true');
+      return el('li', {}, b);
+    }));
+    return [el('section', { className: 'view album' },
+      el('div', { className: 'head' }, btn('< Records', () => go('crate')), el('span', { style: 'margin-right:auto' }), btn('[x] Close', () => go('room'))),
+      el('div', { className: 'two' }, left, list))];
+  },
+};
+
+function render() {
+  main.className = 's-' + screen;
+  main.replaceChildren(...SCREENS[screen]());
+  document.querySelectorAll('nav button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.s === screen)));
+}
+function go(s) { screen = s; history.replaceState(null, '', '?s=' + s + (song >= 0 ? '&song=' + song : '')); render(); window.scrollTo(0, 0); }
+
+document.querySelector('nav').append(...Object.keys(SCREENS).map((s) => { const b = btn(s, () => go(s)); b.dataset.s = s; return b; }));
+const rows = Math.ceil(window.screen.height / 42) + 2;
+document.querySelector('#wall').textContent = Array.from({ length: rows }, (_, r) => wallpaperRow(CREW.map((c) => c[1]), r, 0, 400)).join('\n');
+const q = new URLSearchParams(location.search);
+if (SCREENS[q.get('s')]) screen = q.get('s');
+if (q.has('song')) song = Number(q.get('song'));
+render();
+</script>
+</body>
+</html>
