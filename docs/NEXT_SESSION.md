@@ -16,4 +16,4 @@ Branch `phase-1`. Nothing has been pushed and there's no GitHub repo yet; ask Jo
 **Gate 1 approved** (2026-12-11): `slot` with `angle` is on the 5 banners, the easel and the turntable; prompt v4 is finalized.
 
 1. All 10 tasks of `docs/superpowers/plans/2026-12-11-typed-room.md` are done; waiting on John's approval of the demo room (the plan's gate). The fans are four creatures (ghost, cat, frog, raptor); only John's character is a skeleton. John approves each red test and the gate. Spec: `docs/superpowers/specs/2026-12-11-typed-room-design.md`.
-2. Not planned yet: Spotify sign-in, live data, album ranking, ReccoBeats.
+2. Next round, spec approved and committed: `docs/superpowers/specs/2026-12-11-artist-panel-and-player-design.md` (artist panel, red album box, ASCII player on the Web Playback SDK, sign-in, live room). The plan is not written yet.
