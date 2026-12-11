@@ -423,13 +423,13 @@
     "approved": false
   },
   {
-    "file": "art/out/rowdy/record-crate-3.png",
+    "file": "art/kits/rowdy/record-crate.png",
     "kit": "rowdy",
     "kind": "prop",
     "promptVersion": "v4",
     "model": "bytedance-seed/seedream-5-5",
     "cost": 0.02,
-    "approved": false
+    "approved": true
   },
   {
     "file": "art/kits/rowdy/guitar-stand.png",
