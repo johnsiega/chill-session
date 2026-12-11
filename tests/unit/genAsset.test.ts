@@ -40,6 +40,17 @@ describe('buildPrompt', () => {
     expect(s).not.toContain(p.anatomy);
     expect(s).toContain(p.kits.rowdy);
   });
+  it('uses an asset\'s own view in place of the shared VIEW block, in the same position', () => {
+    const view = 'VIEW: straight-on front view.';
+    const s = buildPrompt(p, { ...asset('prop'), view }, 'rowdy');
+    expect(s).toContain(view);
+    expect(s).not.toContain(p.view);
+    expect(s.indexOf(view)).toBeGreaterThan(s.indexOf(p.kits.rowdy));
+    expect(s.indexOf(view)).toBeLessThan(s.indexOf(p.background));
+  });
+  it('keeps the shared VIEW block when the asset has no view of its own', () => {
+    expect(buildPrompt(p, asset('prop'), 'rowdy')).toContain(p.view);
+  });
   it('rejects an unknown kit', () => {
     expect(() => buildPrompt(p, asset('prop'), 'disco')).toThrow(/kit/);
   });
@@ -74,6 +85,11 @@ describe('manifest records', () => {
 });
 
 describe('rowdy asset list', () => {
+  it('gives a straight-on front view only to the cover holders (easel and turntable)', () => {
+    const withView = rowdy.filter((a: { view?: string }) => a.view).map((a: { id: string }) => a.id);
+    expect(withView.sort()).toEqual(['album-easel', 'turntable']);
+    for (const a of rowdy.filter((a: { view?: string }) => a.view)) expect(a.view).toMatch(/^VIEW: straight-on front view/);
+  });
   it('has 4 mascot poses, 5 NPCs and 12 props with unique ids', () => {
     const count = (k: string) => rowdy.filter((a: { kind: string }) => a.kind === k).length;
     expect([count('mascot'), count('npc'), count('prop')]).toEqual([4, 5, 12]);

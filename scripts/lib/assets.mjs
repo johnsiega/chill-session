@@ -12,14 +12,14 @@ export function modelFor(kind) {
   return kind === 'prop' ? MODELS.prop : MODELS.character;
 }
 
-/** @param {any} p prompts.json @param {{ id: string, kind: string, subject: string }} asset @param {string} kit @returns {string} */
+/** @param {any} p prompts.json @param {{ id: string, kind: string, subject: string, view?: string }} asset `view` replaces the shared VIEW block @param {string} kit @returns {string} */
 export function buildPrompt(p, asset, kit) {
   if (!p.kits?.[kit]) throw new Error(`unknown kit "${kit}"; known: ${Object.keys(p.kits ?? {}).join(', ')}`);
   modelFor(asset.kind);
   // The REFERENCE USE text lives on the bake-off test with the same id, so it is never duplicated.
   const referenceUse = p.tests.find((/** @type {any} */ t) => t.id === asset.kind)?.reference;
   return [p.style, asset.kind === 'mascot' && p.characterLock, referenceUse, asset.kind !== 'prop' && p.anatomy,
-    asset.subject, p.kits[kit], p.view, p.background, p.avoid].filter(Boolean).join('\n\n');
+    asset.subject, p.kits[kit], asset.view ?? p.view, p.background, p.avoid].filter(Boolean).join('\n\n');
 }
 
 /** @param {{ kind: string }[]} assets @param {number} tries @returns {number} USD */

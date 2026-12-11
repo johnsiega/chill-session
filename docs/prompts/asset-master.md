@@ -132,3 +132,14 @@ The first production run, through `scripts/gen-asset.mjs`.
   - **Fix (Subject only, so the fixed blocks don't change):** the vibe subjects drop the motion lines and end with "The character alone on the empty background: no doodles, stickers, symbols or motion lines anywhere around it."
   - **Lesson for every character asset:** the chaos lives in the pose and the props, never floating around a sprite that gets cut out.
 - **Applied before the NPC run:** all 5 NPC subjects end with the same empty-background sentence, so the doodle failure can't repeat there.
+
+## Phase 1, Rowdy NPCs (2026-12-11): v4, FLUX, $0.225 for 15 images
+
+No doodle failures. John picked npc-1-3, 2-1, 3-1, 4-1 and 5-2.
+- npc-2's head came out purple, not the hot pink asked for, on all 3 tries.
+- The banners are tilted at the 3/4 view, so the engine draws each name slightly rotated to match.
+
+## Before the Rowdy props run (2026-12-11)
+
+- **Per-asset VIEW.** An asset in `assets.json` may carry its own `view`, which replaces the shared VIEW block. Only the cover holders use it: `album-easel` and `turntable` get "VIEW: straight-on front view, camera level with the object, its front face square to the viewer…". Covers are flat DOM images and must never sit on an angled board. Every other prop keeps the isometric 3/4 view.
+- **Nothing floating around props.** Seedream returns a transparent background, so loose doodles would ship inside the sprite. Every prop subject ends with "Nothing floating around it: no loose doodles, symbols or motion lines; stickers only on the object itself."
