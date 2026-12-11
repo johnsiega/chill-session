@@ -8,7 +8,7 @@ test('the demo room opens from the landing page with 3 linked covers and no Spot
   page.on('request', (r) => { if (/api\.spotify\.com|accounts\.spotify\.com/.test(r.url())) apiCalls.push(r.url()); });
   await stubNetwork(page);
   await page.goto('/');
-  await expect(page.getByRole('button', { name: /Connect Spotify/ })).toBeDisabled();
+  await expect(page.getByRole('button', { name: /Connect Spotify/ })).toBeEnabled();
   await page.getByRole('link', { name: "Peek at John's room" }).click();
   await expect(page).toHaveURL(/\?room=demo$/);
   await expect(page.locator('canvas')).toBeVisible();

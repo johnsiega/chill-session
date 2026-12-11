@@ -1,0 +1,39 @@
+import { CLIENT_ID } from '../spotify/config';
+import { createApi, ApiError } from '../spotify/api';
+import { tokenSource, signOut } from '../spotify/session';
+import { loadRoom } from '../data/load';
+import type { RoomModel } from '../data/types';
+import { toNowPlaying, toReleases, toTracks, type SAlbum, type STrack, type SNowPlaying } from '../data/live';
+import { mountRoom } from './room';
+
+const home = (note?: string) => location.replace(import.meta.env.BASE_URL + (note ? `?note=${note}` : ''));
+
+/** Signed out or refused: back to the landing page with the reason. Anything else is the caller's to show. */
+export function guard<T>(p: Promise<T>): Promise<T> {
+  return p.catch((e) => {
+    if (e instanceof ApiError && (e.kind === 'signed-out' || e.kind === 'invite-only')) { signOut(); home(e.kind); }
+    throw e;
+  });
+}
+
+export async function mountLive(app: HTMLElement) {
+  const tokens = tokenSource(localStorage, CLIENT_ID);
+  const api = createApi(tokens);
+  let model: RoomModel;
+  try { model = await loadRoom(api); }
+  catch (e) {
+    if (!(e instanceof ApiError)) throw e;
+    if (e.kind === 'signed-out' || e.kind === 'invite-only') signOut();
+    return home(e.kind);
+  }
+  const room = await mountRoom(app, model, {
+    releases: (a) => guard(api.all<SAlbum>(`/artists/${a.id}/albums?include_groups=album,single&limit=10`)).then(toReleases),
+    tracks: (r) => guard(api.all<STrack>(`/albums/${r.id}/tracks?limit=50`)).then(toTracks),
+    playback: null, // Task 7
+    signOut: () => { signOut(); home(); },
+  });
+  window.setInterval(() => {
+    if (document.visibilityState !== 'visible') return;
+    guard(api.get<SNowPlaying>('/me/player/currently-playing')).then((b) => room.setNowPlaying(toNowPlaying(b)), () => {}); // the rug keeps its last song on a failed check
+  }, 15_000);
+}

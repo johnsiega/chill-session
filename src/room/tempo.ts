@@ -1,8 +1,6 @@
-import type { NowPlaying } from '../data/types';
-
 const FRAMES = [0, 1, 2, 3, 4, 5, 6, 5];
 
-export const bpmFor = (np: NowPlaying | null) => (!np?.isPlaying ? 0 : np.tempo && np.tempo > 0 ? np.tempo : 100);
+export const bpmFor = (np: { isPlaying: boolean; tempo?: number } | null) => (!np?.isPlaying ? 0 : np.tempo && np.tempo > 0 ? np.tempo : 100);
 export const stepMs = (bpm: number) => 60000 / bpm / 4;
 
 export function pose(step: number | null, actor: number) {
