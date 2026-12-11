@@ -1,0 +1,107 @@
+[
+  {
+    "id": "mascot-idle",
+    "kind": "mascot",
+    "subject": "SUBJECT: the mascot standing in a relaxed neutral pose facing the viewer, arms loose at its sides, feet a little apart, cheeky grin. Nothing else in the picture."
+  },
+  {
+    "id": "mascot-vibe-a",
+    "kind": "mascot",
+    "subject": "SUBJECT: the mascot head-banging, leaning to the viewer's left, one glove throwing devil horns high, knees bent, motion lines around the head. Nothing else in the picture."
+  },
+  {
+    "id": "mascot-vibe-b",
+    "kind": "mascot",
+    "subject": "SUBJECT: the mascot head-banging, leaning to the viewer's right, the other glove throwing devil horns high, knees bent, motion lines around the head. Nothing else in the picture."
+  },
+  {
+    "id": "mascot-doze",
+    "kind": "mascot",
+    "subject": "SUBJECT: the mascot sitting on the floor slumped forward, fast asleep, eyes closed, a small round snot bubble at the nose, arms in its lap. Nothing else in the picture."
+  },
+  {
+    "id": "npc-1",
+    "kind": "npc",
+    "subject": "SUBJECT: an ORIGINAL superfan: toxic-green round head, spiky mohawk, ripped black vest, noodle limbs, white four-finger gloves, plain black sneakers. Standing, holding a blank flat rectangular cardboard banner above its head with both hands, the banner facing the viewer straight on."
+  },
+  {
+    "id": "npc-2",
+    "kind": "npc",
+    "subject": "SUBJECT: an ORIGINAL superfan: hot-pink round head, two messy space buns, oversized striped sweater, noodle limbs, white four-finger gloves, plain chunky boots. Standing, holding a blank flat rectangular cardboard banner above its head with both hands, the banner facing the viewer straight on."
+  },
+  {
+    "id": "npc-3",
+    "kind": "npc",
+    "subject": "SUBJECT: an ORIGINAL superfan: tangerine round head, a beanie pulled low, round sunglasses, baggy cargo shorts, noodle limbs, white four-finger gloves, plain high-top sneakers. Standing, holding a blank flat rectangular cardboard banner above its head with both hands, the banner facing the viewer straight on."
+  },
+  {
+    "id": "npc-4",
+    "kind": "npc",
+    "subject": "SUBJECT: an ORIGINAL superfan: electric-blue round head, long shaggy fringe over the eyes, studded wristbands, plain black jeans, noodle limbs, white four-finger gloves, plain boots. Standing, holding a blank flat rectangular cardboard banner above its head with both hands, the banner facing the viewer straight on."
+  },
+  {
+    "id": "npc-5",
+    "kind": "npc",
+    "subject": "SUBJECT: an ORIGINAL superfan: lemon-yellow round head, a single tall blue spike of hair, a safety-pin covered denim jacket, noodle limbs, white four-finger gloves, plain sneakers. Standing, holding a blank flat rectangular cardboard banner above its head with both hands, the banner facing the viewer straight on."
+  },
+  {
+    "id": "album-easel",
+    "kind": "prop",
+    "subject": "SUBJECT: a small scrappy wooden easel facing the viewer straight on, holding an empty plain light-grey square board with no picture, stickers slapped on its legs. No characters."
+  },
+  {
+    "id": "turntable",
+    "kind": "prop",
+    "subject": "SUBJECT: a beat-up turntable on a low road case, a plain black record on the platter, and an empty plain light-grey square frame leaning upright against it, facing the viewer straight on. No characters."
+  },
+  {
+    "id": "couch",
+    "kind": "prop",
+    "subject": "SUBJECT: a sagging beat-up couch with a torn cushion, duct-tape patches and crooked stickers. No characters."
+  },
+  {
+    "id": "amp-stack",
+    "kind": "prop",
+    "subject": "SUBJECT: a wobbly stack of two guitar amps with tangled cables and a chain hanging off the top. No characters."
+  },
+  {
+    "id": "record-crate",
+    "kind": "prop",
+    "subject": "SUBJECT: an overflowing wooden record crate, vinyl sleeves spilling out (sleeves are plain solid colours with no artwork), stickers slapped crookedly on its sides. No characters."
+  },
+  {
+    "id": "guitar-stand",
+    "kind": "prop",
+    "subject": "SUBJECT: an electric guitar with a plain body on a leaning stand, a safety pin dangling from the strap. No characters."
+  },
+  {
+    "id": "mini-fridge",
+    "kind": "prop",
+    "subject": "SUBJECT: a dented mini fridge covered in crooked stickers, door slightly open. No characters."
+  },
+  {
+    "id": "skull-lamp",
+    "kind": "prop",
+    "subject": "SUBJECT: a floor lamp whose shade is a grinning cartoon skull, its cord tangled on the floor. No characters."
+  },
+  {
+    "id": "boot-cactus",
+    "kind": "prop",
+    "subject": "SUBJECT: a spiky cactus growing out of an old combat boot. No characters."
+  },
+  {
+    "id": "wall-flyers",
+    "kind": "prop",
+    "subject": "SUBJECT: a messy cluster of torn gig flyers taped to each other, flyers show only simple shapes like bolts and skulls, no words. No characters."
+  },
+  {
+    "id": "speaker-table",
+    "kind": "prop",
+    "subject": "SUBJECT: a busted speaker cabinet used as a side table, a mug and a tangle of cables on top. No characters."
+  },
+  {
+    "id": "beanbag",
+    "kind": "prop",
+    "subject": "SUBJECT: a slumped toxic-green beanbag with a safety-pinned patch. No characters."
+  }
+]
