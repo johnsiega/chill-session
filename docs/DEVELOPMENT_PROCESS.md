@@ -289,6 +289,9 @@ Estimates assume an AI agent writes the code and John reviews at each gate. Asse
   - **Genres: not available.** On the Personal tier, `GET /me/top/artists` returns only `external_urls, href, id, images, name, type, uri`, with no `genres` field (John's real top 5, signed in). Response, per §9: the "pick your vibe" picker is the normal path for live rooms, not a fallback. The demo room's kit is set by hand. The genre-keyword lookup (`kits.ts`) has nothing to read unless Spotify adds genres back; decide at Phase 6 whether to drop it.
   - **ReccoBeats: ok from the browser.** `GET https://api.reccobeats.com/v1/audio-features?ids=<Spotify track id>` returns `tempo` and `energy`. CORS reflects any origin, so GitHub Pages works too. No proxy needed.
   - **Canvas and covers: ok.** An `i.scdn.co` cover (`Access-Control-Allow-Origin: *`) drawn with `crossOrigin = 'anonymous'` exports via `toDataURL` without tainting. The postcard stays in scope.
+  - **Gate 0 approved by John, December 11, 2026.** His decisions at the gate:
+    - **Room data:** the demo room starts from John's hand-picked albums and artists, for now. The default, for the demo from Phase 4 on and for every live room, is Spotify's own data (top tracks and top artists).
+    - **Theme:** the user either picks the kit, or lets their data decide. Genres don't exist, so "the data decides" has to come from another signal (for example ReccoBeats energy and tempo across the top tracks). That rule gets designed at Phase 6, with John's approval.
 - [x] `mascot-canonical.png` approved (bake-off round 4)
 - [ ] Rowdy kit approved, with a manifest entry for every asset
 - [ ] Demo room passes every browser test, including the cover and accessibility tests
