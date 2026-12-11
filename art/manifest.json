@@ -108,13 +108,13 @@
     "approved": false
   },
   {
-    "file": "art/out/rowdy/mascot-vibe-a-4.png",
+    "file": "art/kits/rowdy/mascot-vibe-a.png",
     "kit": "rowdy",
     "kind": "mascot",
     "promptVersion": "v4",
     "model": "black-forest-labs/flux-3-1-image",
     "cost": 0.015,
-    "approved": false
+    "approved": true
   },
   {
     "file": "art/out/rowdy/mascot-vibe-a-5.png",
@@ -135,13 +135,13 @@
     "approved": false
   },
   {
-    "file": "art/out/rowdy/mascot-vibe-b-4.png",
+    "file": "art/kits/rowdy/mascot-vibe-b.png",
     "kit": "rowdy",
     "kind": "mascot",
     "promptVersion": "v4",
     "model": "black-forest-labs/flux-3-1-image",
     "cost": 0.015,
-    "approved": false
+    "approved": true
   },
   {
     "file": "art/out/rowdy/mascot-vibe-b-5.png",
