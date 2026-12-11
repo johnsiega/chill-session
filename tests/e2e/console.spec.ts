@@ -38,3 +38,16 @@ test('the live room logs no console errors', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+
+test('the showcase card and search log no console errors', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  page.on('pageerror', (e) => errors.push(e.message));
+  await stubSpotify(page);
+  await page.goto('/?room=me');
+  await page.getByRole('button', { name: 'Horseman', exact: true }).click();
+  await page.getByRole('searchbox', { name: 'Search Spotify for an artist' }).fill('gil');
+  await page.getByRole('button', { name: 'Search' }).click();
+  await expect(page.getByRole('button', { name: 'Gil Scott' })).toBeVisible();
+  expect(errors).toEqual([]);
+});
