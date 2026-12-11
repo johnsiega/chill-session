@@ -37,6 +37,7 @@ Your skeleton uses the Liberated Pixel Cup layers. The creatures are from "littl
 - **Tempo bob:** your skeleton dances, the creatures hop in turns (one frame each), the record turns, lights and boombox blink at the track's tempo (ReccoBeats; missing means 100 BPM). Paused or nothing playing: everything rests.
 - It follows tempo only. **Never align motion to beats or playback position** (Spotify policy: no synchronising recordings with visuals; the loose bob is a known, accepted risk).
 - A visible pause button. The room always starts moving, even with `prefers-reduced-motion` set (John's call, December 11); the button is the way to stop it.
+- **Music (John's call, December 11):** Spotify's own embed player sits under the room with the top artist. Nothing starts by itself, and the dancing stays unsynced to the audio. This replaces "we never play audio" in the original spec.
 
 ## 4. Rules
 

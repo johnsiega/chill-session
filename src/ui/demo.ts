@@ -11,8 +11,10 @@ import { paint, type Pointer } from '../room/render';
 export async function mountDemo(el: HTMLElement, model: RoomModel) {
   const fans = model.artists.slice(0, 4).map((a) => a.name);
   const albums = model.albums.slice(0, 3);
+  const top = model.artists[0];
   el.innerHTML = `<h1 class="sr-only">${model.owner.isDemo ? "John's room" : 'Your room'}</h1>
     <div class="fit"><div class="stage"><canvas width="1120" height="980" role="img"></canvas></div></div>
+    ${top ? `<iframe class="player" title="Spotify player" src="https://open.spotify.com/embed/artist/${encodeURIComponent(top.id)}" allow="autoplay; encrypted-media; clipboard-write; fullscreen; picture-in-picture"></iframe>` : ''}
     <p class="logo"><img src="${logoUrl}" alt="Spotify" width="100"></p>
     <p class="credit">Skeleton and clothing sprites from the Liberated Pixel Cup by Johannes Sjölund (wulax) and contributors, CC BY-SA 3.0 / GPL 3, recoloured. Creatures: little weirdos by pebonius, CC0.</p>`;
   const canvas = el.querySelector('canvas')!;

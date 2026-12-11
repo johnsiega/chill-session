@@ -22,3 +22,4 @@ button:disabled { color: #aaa; border-color: #666; cursor: default; }
 .card ul { list-style: none; padding: 0; }
 .card form { margin-top: 1rem; }
 .motion { display: block; margin: 0.5rem auto; }
+.player { display: block; width: min(100%, 660px); height: 352px; margin: 1rem auto; border: 0; }
