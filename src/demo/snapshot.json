@@ -1,0 +1,108 @@
+{
+  "owner": { "displayName": "John", "isDemo": true },
+  "kit": "rowdy",
+  "albums": [
+    {
+      "id": "79ONNoS4M9tfIA1mYLBYVX",
+      "name": "Mr. Morale & The Big Steppers",
+      "artistNames": ["Kendrick Lamar"],
+      "imageUrl": "https://i.scdn.co/image/ab67616d0000b2732e02117d76426a08ac7c174f",
+      "spotifyUrl": "https://open.spotify.com/album/79ONNoS4M9tfIA1mYLBYVX",
+      "trackCount": 9,
+      "bestRank": 1
+    },
+    {
+      "id": "748dZDqSZy6aPXKcI9H80u",
+      "name": "good kid, m.A.A.d city (Deluxe)",
+      "artistNames": ["Kendrick Lamar"],
+      "imageUrl": "https://i.scdn.co/image/ab67616d0000b27378de8b28de36a74afc0348b5",
+      "spotifyUrl": "https://open.spotify.com/album/748dZDqSZy6aPXKcI9H80u",
+      "trackCount": 7,
+      "bestRank": 3
+    },
+    {
+      "id": "4eLPsYPBmXABThSJ821sqY",
+      "name": "DAMN.",
+      "artistNames": ["Kendrick Lamar"],
+      "imageUrl": "https://i.scdn.co/image/ab67616d0000b2738b52c6b9bc4e43d873869699",
+      "spotifyUrl": "https://open.spotify.com/album/4eLPsYPBmXABThSJ821sqY",
+      "trackCount": 5,
+      "bestRank": 2
+    },
+    {
+      "id": "7ycBtnsMtyVbbwTfJwRjSP",
+      "name": "To Pimp A Butterfly",
+      "artistNames": ["Kendrick Lamar"],
+      "imageUrl": "https://i.scdn.co/image/ab67616d0000b273cdb645498cd3d8a2db4d05e1",
+      "spotifyUrl": "https://open.spotify.com/album/7ycBtnsMtyVbbwTfJwRjSP",
+      "trackCount": 4,
+      "bestRank": 6
+    },
+    {
+      "id": "3mH6qwIy9crq0I9YQbOuDf",
+      "name": "Blonde",
+      "artistNames": ["Frank Ocean"],
+      "imageUrl": "https://i.scdn.co/image/ab67616d0000b273c5649add07ed3720be9d5526",
+      "spotifyUrl": "https://open.spotify.com/album/3mH6qwIy9crq0I9YQbOuDf",
+      "trackCount": 3,
+      "bestRank": 4
+    }
+  ],
+  "artists": [
+    {
+      "id": "2YZyLoL8N0Wb9xBt1NhZWg",
+      "name": "Kendrick Lamar",
+      "genres": [],
+      "rank": 1,
+      "imageUrl": "https://i.scdn.co/image/ab6761610000e5eb39ba6dcd4355c03de0b50918",
+      "spotifyUrl": "https://open.spotify.com/artist/2YZyLoL8N0Wb9xBt1NhZWg",
+      "topTrackNames": ["Sing About Me, I'm Dying Of Thirst", "family ties (with Kendrick Lamar)"]
+    },
+    {
+      "id": "2h93pZq0e7k5yf4dywlkpM",
+      "name": "Frank Ocean",
+      "genres": [],
+      "rank": 2,
+      "imageUrl": "https://i.scdn.co/image/ab6761610000e5ebee3123e593174208f9754fab",
+      "spotifyUrl": "https://open.spotify.com/artist/2h93pZq0e7k5yf4dywlkpM",
+      "topTrackNames": ["Nights"]
+    },
+    {
+      "id": "4zpGxqF6oI1h3f6Md2v42T",
+      "name": "Hev Abi",
+      "genres": [],
+      "rank": 3,
+      "imageUrl": "https://i.scdn.co/image/ab6761610000e5ebd2b019b0ca5be2662b96831c",
+      "spotifyUrl": "https://open.spotify.com/artist/4zpGxqF6oI1h3f6Md2v42T",
+      "topTrackNames": ["ICED COFFEE O MANGO SHAKE"]
+    },
+    {
+      "id": "6ogIjp0fsbUxlqy9q2rvrT",
+      "name": "Shanti Dope",
+      "genres": [],
+      "rank": 4,
+      "imageUrl": "https://i.scdn.co/image/ab6761610000e5eb57139f4c3601e9bb12be933e",
+      "spotifyUrl": "https://open.spotify.com/artist/6ogIjp0fsbUxlqy9q2rvrT",
+      "topTrackNames": ["Rolex"]
+    },
+    {
+      "id": "1Hcbuz175YJT1vMX4DnS6E",
+      "name": "Bugoy Na Koykoy",
+      "genres": [],
+      "rank": 5,
+      "imageUrl": "https://i.scdn.co/image/ab6761610000e5ebf79c331923a72fd86c78dace",
+      "spotifyUrl": "https://open.spotify.com/artist/1Hcbuz175YJT1vMX4DnS6E",
+      "topTrackNames": ["TATLONG WIFE"]
+    }
+  ],
+  "nowPlaying": {
+    "trackName": "Sing About Me, I'm Dying Of Thirst",
+    "artistNames": ["Kendrick Lamar"],
+    "album": {
+      "name": "good kid, m.A.A.d city (Deluxe)",
+      "imageUrl": "https://i.scdn.co/image/ab67616d0000b27378de8b28de36a74afc0348b5",
+      "spotifyUrl": "https://open.spotify.com/album/748dZDqSZy6aPXKcI9H80u"
+    },
+    "isPlaying": true
+  }
+}

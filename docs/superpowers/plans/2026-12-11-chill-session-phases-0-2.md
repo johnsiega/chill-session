@@ -329,6 +329,7 @@ describe('demo snapshot', () => {
     }
   });
   it('uses Spotify image CDN and open.spotify.com URLs for every album', () => {
+    expect(room.albums).toHaveLength(5);
     for (const a of room.albums) {
       expect(a.imageUrl).toMatch(COVER);
       expect(a.spotifyUrl).toMatch(OPEN('album'));
@@ -338,6 +339,7 @@ describe('demo snapshot', () => {
     }
   });
   it('has 5 artists in rank order 1..5, each with a link and at least one top track', () => {
+    expect(room.artists).toHaveLength(5);
     expect(room.artists.map((a) => a.rank)).toEqual([1, 2, 3, 4, 5]);
     for (const a of room.artists) {
       expect(a.spotifyUrl).toMatch(OPEN('artist'));
@@ -348,7 +350,10 @@ describe('demo snapshot', () => {
     }
   });
   it('has a now-playing entry that is null or uses the same URL rules', () => {
+    expect(room).toHaveProperty('nowPlaying'); // present: null is allowed, missing is not
     if (room.nowPlaying) {
+      expect(room.nowPlaying.trackName.trim()).not.toBe('');
+      expect(room.nowPlaying.artistNames.length).toBeGreaterThan(0);
       expect(room.nowPlaying.album.imageUrl).toMatch(COVER);
       expect(room.nowPlaying.album.spotifyUrl).toMatch(OPEN('album'));
     }

@@ -1,0 +1,7 @@
+// The contracts from docs/DEVELOPMENT_PROCESS.md §6. Everything Spotify-shaped stops here.
+export type KitId = 'rowdy' | 'cozy-chaos';
+export type Album = { id: string; name: string; artistNames: string[]; imageUrl: string; spotifyUrl: string; trackCount: number; bestRank: number };
+export type Artist = { id: string; name: string; genres: string[]; rank: 1 | 2 | 3 | 4 | 5; imageUrl?: string; spotifyUrl: string; topTrackNames: string[] };
+export type NowPlaying = { trackName: string; artistNames: string[]; album: Pick<Album, 'name' | 'imageUrl' | 'spotifyUrl'>; isPlaying: boolean; tempo?: number; energy?: number };
+export type RoomModel = { owner: { displayName: string; isDemo: boolean }; kit: KitId | null; albums: Album[]; artists: Artist[]; nowPlaying: NowPlaying | null };
+export type AssetRecord = { file: string; kit: KitId | 'core'; kind: 'mascot' | 'npc' | 'prop'; promptVersion: string; model: string; cost: number; approved: boolean };
