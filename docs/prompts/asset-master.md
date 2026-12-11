@@ -131,3 +131,4 @@ The first production run, through `scripts/gen-asset.mjs`.
   - **Cause:** the TONE block asks for "stickers, doodles and motion lines", and the vibe subjects added "motion lines around the head". The idle and doze subjects ended with "Nothing else in the picture" and stayed clean.
   - **Fix (Subject only, so the fixed blocks don't change):** the vibe subjects drop the motion lines and end with "The character alone on the empty background: no doodles, stickers, symbols or motion lines anywhere around it."
   - **Lesson for every character asset:** the chaos lives in the pose and the props, never floating around a sprite that gets cut out.
+- **Applied before the NPC run:** all 5 NPC subjects end with the same empty-background sentence, so the doodle failure can't repeat there.
