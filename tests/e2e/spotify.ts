@@ -24,10 +24,11 @@ window.Spotify = { Player: class {
 } };
 window.onSpotifyWebPlaybackSDKReady && window.onSpotifyWebPlaybackSDKReady();`;
 
-export type StubOptions = { signedIn?: boolean; expired?: boolean; refresh?: 'ok' | 'invalid_grant'; nowPlaying?: 'song' | null; sdk?: 'premium' | 'free'; fail?: Record<string, { status: number; body?: unknown }> };
+export type StubOptions = { signedIn?: boolean; expired?: boolean; refresh?: 'ok' | 'invalid_grant'; nowPlaying?: 'song' | null; sdk?: 'premium' | 'free'; fail?: Record<string, { status: number; body?: unknown }>; welcome?: boolean };
 
 export async function stubSpotify(page: Page, o: StubOptions = {}) {
   await stubNetwork(page);
+  if (!o.welcome) await page.addInitScript(() => localStorage.setItem('chill-session.welcomed', '1'));
   const plays: { device: string | null; body: unknown }[] = [];
   const searches: string[] = [];
   if (o.signedIn !== false) {

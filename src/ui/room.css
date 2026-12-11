@@ -108,3 +108,12 @@ dialog.card .picks button[aria-pressed="true"] { background: #fff; color: #000; 
 .album-pick { display: grid; justify-items: center; gap: 0.25rem; width: 14ch; }
 .album-picks a { color: #999; font-size: 12px; }
 .ghost { position: fixed; z-index: 10; pointer-events: none; background: #000; border: 2px dashed #fff; padding: 0.1rem 0.5ch; font-size: 13px; }
+.welcome { position: absolute; inset: 0; z-index: 5; overflow: hidden; display: grid; justify-items: center; align-content: start; gap: 0.75rem; padding-top: 0.75rem; background: rgba(0, 0, 0, 0.6); animation: settle 0.6s ease 2s forwards; }
+@keyframes settle { to { background: rgba(0, 0, 0, 0.3); } }
+.beam { position: absolute; top: 0; left: 0; margin: 0; color: #ffd25a; opacity: 0.55; pointer-events: none; animation: sweep 2s ease-out; }
+@keyframes sweep { from { transform: translate(-60%, -60%); opacity: 0; } }
+.welcome-line { position: relative; margin: 0; padding: 0.25rem 1ch; background: #000; color: #ffd25a; font-weight: bold; text-align: center; }
+.welcome-line:empty { display: none; }
+.tour { position: relative; display: grid; gap: 0.75rem; justify-items: start; max-width: 40ch; margin: 0 1rem; padding: 1rem; background: #000; border: 2px solid #ffd25a; }
+.skip-intro { position: absolute; right: 1rem; bottom: 1rem; }
+.again { display: block; margin: 0.5rem auto; }

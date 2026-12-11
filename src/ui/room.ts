@@ -160,6 +160,8 @@ export async function mountRoom(el: HTMLElement, model: RoomModel, source: Sourc
     /** For the welcome: draw only the first n of the crew (null = everyone). */
     reveal(n: number | null) { shown = n; placeFans(); draw(); },
     crewCount: () => crew.length,
+    /** True while the room still holds your top artists in order. */
+    holdsTopArtists: () => crew.length > 0 && crew.every((m, i) => opts.topArtists[i]?.id === m.artist.id),
     scene,
   };
   // A null state means playback left this browser; the 15 s check says what plays elsewhere.

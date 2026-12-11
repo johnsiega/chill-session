@@ -54,3 +54,8 @@ test('the wall card has no serious or critical axe violations', async ({ page })
   expect(await serious(page)).toEqual([]);
 });
 
+test('the welcome’s tour card has no serious or critical axe violations', async ({ page }) => {
+  await stubSpotify(page, { welcome: true }); await page.goto('/?room=me');
+  await expect(page.getByRole('dialog', { name: 'Welcome' })).toBeVisible({ timeout: 10_000 });
+  expect(await serious(page)).toEqual([]);
+});

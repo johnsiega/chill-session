@@ -6,6 +6,7 @@ import { loadRoom } from '../data/load';
 import type { Release, RoomModel, Track } from '../data/types';
 import { toAlbumRefs, toArtistRefs, toNowPlaying, toReleases, toTracks, type SAlbum, type SArtist, type STrack, type SNowPlaying } from '../data/live';
 import { mountRoom } from './room';
+import { playWelcome, welcomed } from './welcome';
 
 const home = (note?: string) => location.replace(import.meta.env.BASE_URL + (note ? `?note=${note}` : ''));
 
@@ -40,6 +41,11 @@ export async function mountLive(app: HTMLElement) {
     },
     signOut: () => { signOut(); home(); },
   }, { key: 'chill-session.arrangement.me', topArtists: model.artists, topAlbums: model.albums });
+  const welcome = () => playWelcome(room.scene, room, () => app.querySelector<HTMLElement>('.bar button')?.focus());
+  const again = Object.assign(document.createElement('button'), { type: 'button', className: 'again', textContent: 'Show the welcome' });
+  again.addEventListener('click', welcome);
+  app.querySelector('.logo')!.after(again);
+  if (!welcomed()) welcome();
   window.setInterval(() => {
     if (document.visibilityState !== 'visible') return;
     guard(api.get<SNowPlaying>('/me/player/currently-playing')).then((b) => room.setNowPlaying(toNowPlaying(b)), () => {}); // the rug keeps its last song on a failed check
