@@ -784,7 +784,7 @@ for (const [width, radius] of [[1280, '8px'], [800, '4px']] as const) {
       });
       expect(style).toEqual({ transform: 'none', filter: 'none', opacity: '1', radius, square: true, onTop: true });
     }
-    const logo = page.getByRole('img', { name: 'Spotify' });
+    const logo = page.getByRole('img', { name: 'Spotify', exact: true });
     await expect(logo).toBeVisible();
     expect((await logo.boundingBox())!.width).toBeGreaterThanOrEqual(70);
   });
