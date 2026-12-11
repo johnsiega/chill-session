@@ -3,6 +3,7 @@ import snapshot from './demo/snapshot.json';
 import type { RoomModel } from './data/types';
 import { demoSource } from './demo/source';
 import { loadTokens } from './spotify/session';
+import { finishSignIn } from './spotify/signin';
 import { mountLanding } from './ui/landing';
 import { mountRoom } from './ui/room';
 
@@ -10,9 +11,10 @@ const app = document.querySelector<HTMLElement>('#app')!;
 const q = new URLSearchParams(location.search);
 const base = import.meta.env.BASE_URL;
 
-if (location.pathname.endsWith('/callback')) {
-  import('./spotify/signin')
-    .then((m) => m.finishSignIn(new URL(location.href)))
+if (import.meta.env.DEV && location.pathname.endsWith('/save-demo')) {
+  void import('./dev/saveDemo').then((m) => m.saveDemo(app));
+} else if (location.pathname.endsWith('/callback')) {
+  finishSignIn(new URL(location.href))
     .then(() => location.replace(`${base}?room=me`), () => location.replace(`${base}?note=failed`));
 } else if (q.get('room') === 'demo') {
   void mountRoom(app, snapshot as unknown as RoomModel, demoSource);
