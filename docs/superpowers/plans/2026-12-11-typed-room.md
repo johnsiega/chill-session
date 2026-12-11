@@ -63,7 +63,7 @@ export function ellipse(g: Grid, cx: number, cy: number, r: number, color: strin
 export function rowText(g: Grid, row: number): string;
 ```
 
-- [ ] **Step 1: Stubs.** Export every name above with an empty body (`createGrid` returns `{ w, h, cells: [] }`).
+- [ ] **Step 1: Stubs.** Export every name above with an empty body (except `createGrid`, which returns blank cells so tests fail on assertions).
 - [ ] **Step 2: Failing tests** `tests/unit/grid.test.ts`
 
 ```ts
@@ -84,8 +84,10 @@ describe('project', () => {
 describe('put and text', () => {
   it('ignores cells off the grid instead of wrapping them', () => {
     const g = createGrid();
+    put(g, 0, 0, 'Y', '#fff');
     put(g, -1, 1, 'X', '#fff');
     put(g, g.w, 0, 'X', '#fff');
+    expect(ch(g, 0, 0)).toBe('Y');
     expect(g.cells.some((c) => c.ch === 'X')).toBe(false);
   });
   it('lets what is underneath show through spaces unless solid', () => {
@@ -120,6 +122,7 @@ describe('face', () => {
   it('hides what is behind it', () => {
     const g = createGrid();
     put(g, 70, 32, 'X', '#fff');
+    expect(ch(g, 70, 32)).toBe('X');
     face(g, [[0, 0], [4, 0], [4, 4], [0, 4]], { edge: null });
     expect(ch(g, 70, 32)).toBe(' ');
   });
