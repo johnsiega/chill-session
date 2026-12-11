@@ -7,3 +7,5 @@ export type RoomModel = { owner: { displayName: string; isDemo: boolean }; kit: 
 export type AssetRecord = { file: string; kit: KitId | 'core'; kind: 'mascot' | 'npc' | 'prop'; promptVersion: string; model: string; cost: number; approved: boolean; slot?: Slot };
 // px of the shipped PNG; angle is degrees clockwise about the rect's centre
 export type Slot = { x: number; y: number; w: number; h: number; angle: number };
+export type Release = { id: string; name: string; kind: 'album' | 'single'; releaseDate: string; imageUrl: string; spotifyUrl: string; uri: string; artists: { name: string; spotifyUrl: string }[] };
+export type Track = { id: string; name: string; number: number; durationMs: number; uri: string; spotifyUrl: string };
