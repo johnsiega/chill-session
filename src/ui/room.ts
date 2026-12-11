@@ -46,7 +46,7 @@ export async function mountRoom(el: HTMLElement, model: RoomModel, source: Sourc
     stage.append(link);
   });
 
-  const panel = mountPanel(el.querySelector<HTMLElement>('.layout')!, source, () => {});
+  const panel = mountPanel(el.querySelector<HTMLElement>('.layout')!, source);
   mountInventory(col, stage, model, (a) => void panel.open(a));
 
   const sheets = await loadSheets();
@@ -83,10 +83,12 @@ export async function mountRoom(el: HTMLElement, model: RoomModel, source: Sourc
   const say = () => { now.textContent = rug ? `Now playing: ${rug.trackName}` : 'Nothing playing'; };
   say();
   run();
-  return {
+  const handle = {
     setNowPlaying(next: Rug) {
       if (next?.trackName === rug?.trackName && next?.isPlaying === rug?.isPlaying) return;
       rug = next; say(); run();
     },
   };
+  source.playback?.onState((s) => handle.setNowPlaying(s ? { trackName: s.trackName, isPlaying: !s.paused } : null));
+  return handle;
 }

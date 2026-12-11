@@ -43,3 +43,17 @@ button:disabled { color: #aaa; border-color: #666; cursor: default; }
 .release img { display: block; width: 100%; aspect-ratio: 1; border-radius: 4px; }
 @media (min-width: 1024px) { .release img { border-radius: 8px; } }
 .releases a { display: block; margin-top: 0.25rem; color: #fff; overflow-wrap: anywhere; }
+.player { background: #191414; color: #fff; }
+.player .head { display: grid; grid-template-columns: 96px 1fr auto; gap: 0.75rem; align-items: start; }
+.player .cover-link img { display: block; width: 96px; height: 96px; border-radius: 4px; }
+@media (min-width: 1024px) { .player .cover-link img { border-radius: 8px; } }
+.player .names { margin: 0; } .player .names a { color: #fff; } .player .names a:first-child { font-weight: bold; }
+.player .controls { display: flex; gap: 1ch; align-items: center; margin: 0.75rem 0; }
+.player .progress { white-space: pre; }
+.player .note { color: #ff3b30; min-height: 1.5em; margin: 0; }
+.player .scroll { overflow-y: auto; height: 100%; }
+.tracks { list-style: none; padding: 0; margin: 0; }
+.tracks button { display: flex; justify-content: space-between; gap: 2ch; width: 100%; padding: 0.15rem 0.5ch; border: 0; background: none; text-align: left; }
+.tracks button[aria-current="true"] { font-weight: bold; } .tracks button[aria-current="true"]::before { content: '> '; }
+.tracks .len { color: #999; }
+.tracks button:disabled { color: #999; }

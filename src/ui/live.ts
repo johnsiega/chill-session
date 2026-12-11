@@ -1,8 +1,9 @@
 import { CLIENT_ID } from '../spotify/config';
 import { createApi, ApiError } from '../spotify/api';
 import { tokenSource, signOut } from '../spotify/session';
+import { createPlayback } from '../spotify/playback';
 import { loadRoom } from '../data/load';
-import type { RoomModel } from '../data/types';
+import type { Release, RoomModel, Track } from '../data/types';
 import { toNowPlaying, toReleases, toTracks, type SAlbum, type STrack, type SNowPlaying } from '../data/live';
 import { mountRoom } from './room';
 
@@ -26,10 +27,13 @@ export async function mountLive(app: HTMLElement) {
     if (e.kind === 'signed-out' || e.kind === 'invite-only') signOut();
     return home(e.kind);
   }
+  const playback = createPlayback(api, tokens.get);
+  playback.onProblem((p) => { if (p === 'signed-out') { signOut(); home('signed-out'); } });
+  const guarded = { ...playback, play: (r: Release, t: Track) => guard(playback.play(r, t)) };
   const room = await mountRoom(app, model, {
     releases: (a) => guard(api.all<SAlbum>(`/artists/${a.id}/albums?include_groups=album,single&limit=10`)).then(toReleases),
     tracks: (r) => guard(api.all<STrack>(`/albums/${r.id}/tracks?limit=50`)).then(toTracks),
-    playback: null, // Task 7
+    playback: guarded,
     signOut: () => { signOut(); home(); },
   });
   window.setInterval(() => {

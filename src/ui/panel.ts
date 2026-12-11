@@ -3,10 +3,11 @@ import type { Source } from './source';
 import { ApiError } from '../spotify/api';
 import { messageFor } from './messages';
 import { attachFrame } from './typed';
+import { mountPlayer } from './player';
 
 const make = <K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> = {}) => Object.assign(document.createElement(tag), props);
 
-export function mountPanel(layout: HTMLElement, source: Source, pick: (r: Release) => void) {
+export function mountPanel(layout: HTMLElement, source: Source) {
   const side = make('aside', { className: 'side', hidden: true });
   side.setAttribute('aria-label', 'Artist');
   const close = make('button', { type: 'button', className: 'close', textContent: '[x] Close' });
@@ -17,6 +18,8 @@ export function mountPanel(layout: HTMLElement, source: Source, pick: (r: Releas
   box.append(heading, scroll);
   attachFrame(box, '=#', '#');
   side.append(close, box);
+  const player = mountPlayer(side, source.playback);
+  const pick = (r: Release) => source.tracks(r).then((ts) => player.show(r, ts), (e) => player.fail(e instanceof ApiError ? e.kind : 'failed'));
   layout.append(side);
 
   let current: Artist | null = null;
