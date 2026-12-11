@@ -16,4 +16,9 @@ Branch `phase-1`. Nothing has been pushed and there's no GitHub repo yet; ask Jo
 **Gate 1 approved** (2026-12-11): `slot` with `angle` is on the 5 banners, the easel and the turntable; prompt v4 is finalized.
 
 1. Typed room (demo): built; `docs/superpowers/plans/2026-12-11-typed-room.md`.
-2. Artist panel, ASCII player, sign-in: Tasks 0-7 and 9 of `docs/superpowers/plans/2026-12-11-artist-panel-and-player.md` are built and committed (John said to build without per-test approval and check at the end). Left, both needing John signed in, in his own Chrome (the app's browser pane has no Widevine): the real check and gate (Task 10), and saving the demo discographies (Task 8: open /save-demo, download, put it at `src/demo/discography.json`, then replace the placeholder demo test in `tests/e2e/panel.spec.ts` and add the discography test to `tests/unit/snapshot.test.ts`). He also still has to confirm Web Playback SDK is ticked in the Spotify dashboard.
+2. Artist panel, ASCII player, sign-in: Tasks 0-7 and 9 of `docs/superpowers/plans/2026-12-11-artist-panel-and-player.md` are built. Real playback worked in John's Chrome.
+3. Crate, player, showcase and welcome: all of `docs/superpowers/plans/2026-12-11-crate-player-showcase.md` is built and committed.
+
+Left, both needing John signed in, in his own Chrome (the app's browser pane has no Widevine):
+- **A real check** of the new work: sign out and in (for the welcome), play a song, rename a creature through search, swap a wall frame.
+- **The demo discographies** (old plan Task 8): open `/save-demo` on the dev server, download the file, put it at `src/demo/discography.json`, then replace the empty-crate demo test in `tests/e2e/panel.spec.ts` and add the discography test to `tests/unit/snapshot.test.ts`.
