@@ -1,7 +1,7 @@
 {
   "name": "chill-session",
   "version": "1.0.0",
-  "description": "Your Spotify taste as a loud cartoon isometric room.",
+  "description": "Your Spotify taste as a room typed in ASCII.",
   "directories": {
     "doc": "docs"
   },
