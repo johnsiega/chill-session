@@ -23,7 +23,7 @@ export function rankAlbums(top: STrack[], keep = 3): Album[] {
     if (!al?.images[0]) return;
     const known = seen.get(al.id);
     if (known) known.trackCount++;
-    else seen.set(al.id, { id: al.id, name: al.name, artistNames: al.artists.map((x) => x.name), imageUrl: al.images[0].url, spotifyUrl: al.external_urls.spotify, trackCount: 1, bestRank: i + 1 });
+    else seen.set(al.id, { id: al.id, name: al.name, artistNames: al.artists.map((x) => x.name), artists: toArtistRefs(al.artists), imageUrl: al.images[0].url, spotifyUrl: al.external_urls.spotify, trackCount: 1, bestRank: i + 1 });
   });
   return [...seen.values()].sort((a, b) => b.trackCount - a.trackCount || a.bestRank - b.bestRank).slice(0, keep);
 }
@@ -49,5 +49,5 @@ export function toReleases(items: SAlbum[]): Release[] {
 export const toTracks = (items: STrack[]): Track[] =>
   items.map((t) => ({ id: t.id, name: t.name, number: t.track_number, durationMs: t.duration_ms, uri: t.uri, spotifyUrl: t.external_urls.spotify }));
 
-export const toArtistRefs = (items: SArtist[]): ArtistRef[] => items.map((a) => ({ id: a.id, name: a.name, spotifyUrl: a.external_urls.spotify }));
-export const toAlbumRefs = (items: SAlbum[]): AlbumRef[] => items.filter((a) => a.images[0]).map((a) => ({ id: a.id, name: a.name, imageUrl: a.images[0].url, spotifyUrl: a.external_urls.spotify, artistNames: a.artists.map((x) => x.name) }));
+export const toArtistRefs = (items: SArtistRef[]): ArtistRef[] => items.map((a) => ({ id: a.id, name: a.name, spotifyUrl: a.external_urls.spotify }));
+export const toAlbumRefs = (items: SAlbum[]): AlbumRef[] => items.filter((a) => a.images[0]).map((a) => ({ id: a.id, name: a.name, imageUrl: a.images[0].url, spotifyUrl: a.external_urls.spotify, artistNames: a.artists.map((x) => x.name), artists: toArtistRefs(a.artists) }));

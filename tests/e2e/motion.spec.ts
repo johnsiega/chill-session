@@ -8,7 +8,7 @@ test('the mouse scatters the characters, and they settle when it leaves', async 
   await page.setViewportSize({ width: 1280, height: 900 });
   await stubNetwork(page);
   await page.goto('/?room=demo');
-  await expect(page.locator('a.cover')).toHaveCount(3);
+  await expect(page.locator('.stage .cover')).toHaveCount(3);
   await expect.poll(() => title(page)).toBeGreaterThan(0);
   const still = await title(page);
   await page.locator('canvas.room').hover({ position: { x: 400, y: 50 } });

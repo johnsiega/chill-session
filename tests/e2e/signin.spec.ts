@@ -8,8 +8,9 @@ test('Connect Spotify asks for the six permissions and opens your live room', as
   await page.getByRole('button', { name: 'Connect Spotify' }).click();
   expect(new URL((await authorize).url()).searchParams.get('scope')).toBe('user-top-read user-read-currently-playing streaming user-read-email user-read-private user-modify-playback-state');
   await expect(page).toHaveURL(/\?room=me$/);
-  await expect(page.getByRole('list', { name: 'Your room' }).locator('button.artist')).toHaveText(ARTISTS.map((a) => a.name));
-  await expect(page.locator('a.cover')).toHaveCount(3);
+  await expect(page.locator('.fan')).toHaveCount(ARTISTS.length);
+  for (const a of ARTISTS) await expect(page.getByRole('button', { name: a.name, exact: true })).toBeVisible();
+  await expect(page.locator('.stage .cover')).toHaveCount(3);
   await expect(page.locator('#now')).toHaveText('Now playing: Hit One');
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('chill-session.tokens')!).access)).toBe('acc2');
 });

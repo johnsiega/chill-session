@@ -71,11 +71,10 @@ export async function stubSpotify(page: Page, o: StubOptions = {}) {
   return { plays, searches };
 }
 
-/** Brings a release to the crate's front if needed, then loads it into the player. */
+/** Clicks a record in the open crate, going to its tab first if needed. Its songs load at once. */
 export async function load(page: Page, name: string) {
-  const spine = page.getByRole('button', { name: `Bring ${name} to the front` });
-  const front = page.getByRole('button', { name: `Load into player: ${name}` });
-  await expect(page.locator('.front')).toBeVisible();
-  if (await spine.count()) await spine.click();
-  await front.click();
+  const single = RELEASES.some((r) => r.name === name && r.album_type === 'single');
+  await expect(page.locator('.spine').first()).toBeVisible();
+  await page.getByRole('button', { name: single ? 'Singles and EPs' : 'Albums', exact: true }).click();
+  await page.locator('.spine', { hasText: name }).click();
 }

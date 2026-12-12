@@ -18,7 +18,7 @@ test('the demo room logs no console errors', async ({ page }) => {
   page.on('pageerror', (e) => errors.push(e.message));
   await stubNetwork(page);
   await page.goto('/?room=demo');
-  await expect(page.locator('a.cover')).toHaveCount(3);
+  await expect(page.locator('.stage .cover')).toHaveCount(3);
   await page.waitForLoadState('networkidle');
   expect(errors).toEqual([]);
 });
@@ -34,7 +34,7 @@ test('the live room logs no console errors', async ({ page }) => {
   await expect(page.locator('.tracks button')).toHaveCount(3);
   await page.getByRole('button', { name: /02 Halfway/ }).click();
   await page.evaluate(() => (window as unknown as { __sdk: { player: { emit(e: string, d: unknown): void } } }).__sdk.player.emit('player_state_changed', { paused: false, position: 1000, duration: 185_000, track_window: { current_track: { uri: 'spotify:track:tr2', name: 'Halfway' } } }));
-  await expect(page.locator('.now-title')).toBeVisible();
+  await expect(page.locator('.now-title')).toHaveText('Halfway');
   expect(errors).toEqual([]);
 });
 

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { defaults, nameCreature, unname, addToRoom, toRoster, hang, check, loadArrangement, saveArrangement, type ArtistRef, type AlbumRef } from '../../src/data/arrangement';
+import { defaults, nameCreature, unname, addToRoom, toRoster, hang, check, toRelease, loadArrangement, saveArrangement, type ArtistRef, type AlbumRef } from '../../src/data/arrangement';
 
 const artist = (id: string): ArtistRef => ({ id, name: `Artist ${id}`, spotifyUrl: `https://open.spotify.com/artist/${id}` });
 const album = (id: string): AlbumRef => ({ id, name: `Album ${id}`, imageUrl: `https://i.scdn.co/image/${id}`, spotifyUrl: `https://open.spotify.com/album/${id}`, artistNames: ['X'] });
@@ -57,6 +57,20 @@ describe('the room', () => {
 describe('the wall', () => {
   it('hangs an album in one frame', () => {
     expect(hang(defaults(top, albums), 1, album('b4')).wall.map((w) => w.id)).toEqual(['b1', 'b4', 'b3']);
+  });
+});
+
+describe('artists on wall albums', () => {
+  const by = [artist('a1')];
+  it('keeps them when hung and saved, and drops broken ones without losing the wall', () => {
+    const a = hang(defaults(top, albums), 0, { ...album('b4'), artists: by });
+    expect(check(JSON.parse(JSON.stringify(a)), a).wall[0].artists).toEqual(by);
+    const wall = [{ ...album('b1'), artists: 'nope' }, { ...album('b2'), artists: [{ id: 1 }] }, album('b3')];
+    expect(check({ names: {}, room: [], wall }, a).wall).toEqual([album('b1'), album('b2'), album('b3')]);
+  });
+  it('makes a playable release from a wall album, with or without them', () => {
+    expect(toRelease({ ...album('b1'), artists: by })).toMatchObject({ id: 'b1', uri: 'spotify:album:b1', artists: by });
+    expect(toRelease(album('b1')).artists).toEqual([{ name: 'X', spotifyUrl: 'https://open.spotify.com/album/b1' }]);
   });
 });
 

@@ -1,8 +1,7 @@
 import type { Source } from './source';
-import type { Member } from './room';
 import { CREATURES, spriteOf, titleOf, type CreatureId } from '../room/creatures';
 import { drawCreature } from '../room/skeleton';
-import { addToRoom, hang, nameCreature, toRoster, unname, ROOM_MAX, type AlbumRef, type Arrangement, type ArtistRef, type Refusal } from '../data/arrangement';
+import { addToRoom, hang, nameCreature, toRoster, unname, type AlbumRef, type Arrangement, type ArtistRef, type Refusal } from '../data/arrangement';
 import { ApiError } from '../spotify/api';
 import { messageFor } from './messages';
 import { draggable, type Drop } from './drag';
@@ -12,37 +11,30 @@ export const REFUSED: Record<Refusal, string> = { full: 'The room is full. Move 
 
 export type ShowcaseOptions = {
   sheets: Map<string, HTMLImageElement>; source: Source; topArtists: ArtistRef[]; topAlbums: AlbumRef[];
-  get(): Arrangement; set(a: Arrangement): void; openCrate(m: Member): void; drop(c: CreatureId, d: Drop): void;
+  get(): Arrangement; set(a: Arrangement): void; drop(c: CreatureId, d: Drop): void;
 };
 
 export function mountShowcase(col: HTMLElement, o: ShowcaseOptions) {
   const root = make('section', { className: 'showcase' });
-  root.setAttribute('aria-label', 'Showcase');
-  root.innerHTML = `<h2 id="room-heading">Your room <span class="count"></span></h2>
-    <ul class="crew" aria-labelledby="room-heading"></ul>
-    <h2 id="roster-heading">Roster</h2>
+  root.setAttribute('aria-labelledby', 'roster-heading');
+  root.innerHTML = `<h2 id="roster-heading">Roster</h2>
     <ul class="roster" aria-labelledby="roster-heading" data-drop="roster"></ul>
-    <h2 id="wall-heading">On the wall</h2>
-    <ul class="wall-row" aria-labelledby="wall-heading"></ul>
     <p class="status" role="status"></p>
     <p class="credit">Creatures: little weirdos by pebonius, CC0. You: Liberated Pixel Cup skeleton and clothing by Johannes Sjölund (wulax) and contributors, CC BY-SA 3.0 / GPL 3, recoloured.</p>`;
   col.append(root);
   const q = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
-  const crew = q('.crew'), roster = q('.roster'), wallRow = q('.wall-row'), status = q('.status'), count = q('.count');
-  // The room list's accessible name must not change as the count does.
-  crew.setAttribute('aria-labelledby', 'room-name');
-  const roomName = make('span', { id: 'room-name', textContent: 'Your room' });
-  q('#room-heading').replaceChildren(roomName, ' ', count);
+  const roster = q('.roster'), status = q('.status');
   const dialog = make('dialog', { className: 'card' });
   dialog.setAttribute('aria-labelledby', 'card-title');
   document.body.append(dialog);
-  let back = () => {};
-  dialog.addEventListener('close', () => back());
+  // The browser returns focus to what opened the card; if that was redrawn meanwhile, find its replacement.
+  let opener = '';
+  dialog.addEventListener('close', () => { const at = document.activeElement; if (!at || at === document.body || dialog.contains(at)) [...document.querySelectorAll<HTMLElement>(opener)].find((n) => n.offsetParent)?.focus(); });
 
   const sprite = (c: CreatureId) => {
-    const cv = make('canvas', { className: 'mini', width: 44, height: 44 });
+    const cv = make('canvas', { className: 'mini', width: 108, height: 108 });
     cv.setAttribute('aria-hidden', 'true');
-    drawCreature(cv.getContext('2d')!, o.sheets.get(spriteOf(c))!, 22, 40, 1);
+    drawCreature(cv.getContext('2d')!, o.sheets.get(spriteOf(c))!, 54, 102);
     return cv;
   };
   const creatureButton = (c: CreatureId) => {
@@ -50,37 +42,13 @@ export function mountShowcase(col: HTMLElement, o: ShowcaseOptions) {
     const b = make('button', { type: 'button', className: 'creature' });
     b.dataset.creature = c;
     b.setAttribute('aria-label', named ? `${titleOf(c)}, named after ${named.name}` : titleOf(c));
-    // In the room the artist button below already says the name.
-    b.append(sprite(c), make('span', { textContent: named && !o.get().room.includes(c) ? named.name : titleOf(c) }));
+    b.append(sprite(c), make('span', { textContent: named ? named.name : titleOf(c) }));
     draggable(b, () => (named ? named.name : titleOf(c)), (d) => o.drop(c, d), () => openCard(c));
     return b;
   };
 
   function render() {
-    const a = o.get();
-    count.textContent = `${a.room.length} of ${ROOM_MAX}`;
-    crew.replaceChildren(...Array.from({ length: ROOM_MAX }, (_, i) => {
-      const li = make('li');
-      li.dataset.drop = 'room';
-      li.dataset.slot = String(i);
-      const c = a.room[i];
-      if (!c) { li.className = 'empty'; li.append(make('span', { textContent: 'empty' })); return li; }
-      const artist = a.names[c]!;
-      const open = make('button', { type: 'button', className: 'artist', textContent: artist.name });
-      open.dataset.artist = artist.id;
-      open.addEventListener('click', () => o.openCrate({ creature: c, artist }));
-      li.append(creatureButton(c), open);
-      return li;
-    }));
-    roster.replaceChildren(...CREATURES.filter((c) => !a.room.includes(c)).map((c) => { const li = make('li'); li.append(creatureButton(c)); return li; }));
-    wallRow.replaceChildren(...a.wall.map((al, i) => {
-      const li = make('li');
-      const swap = make('button', { type: 'button', textContent: 'Swap' });
-      swap.setAttribute('aria-label', `Swap ${al.name} on the wall`);
-      swap.addEventListener('click', () => openWall(i));
-      li.append(make('img', { src: al.imageUrl, alt: '' }), make('a', { href: al.spotifyUrl, textContent: al.name }), swap);
-      return li;
-    }));
+    roster.replaceChildren(...CREATURES.filter((c) => !o.get().room.includes(c)).map((c) => { const li = make('li'); li.append(creatureButton(c)); return li; }));
   }
 
   function searchForm(label: string, msg: HTMLElement, run: (q: string) => Promise<void>) {
@@ -105,7 +73,7 @@ export function mountShowcase(col: HTMLElement, o: ShowcaseOptions) {
   const closeButton = () => { const b = make('button', { type: 'button', textContent: 'Close' }); b.addEventListener('click', () => dialog.close()); return b; };
 
   function openCard(c: CreatureId) {
-    back = () => root.querySelector<HTMLElement>(`[data-creature="${c}"]`)?.focus();
+    opener = `[data-creature="${c}"]`;
     const fill = (said = '') => {
       const a = o.get(), named = a.names[c], inRoom = a.room.includes(c);
       const msg = make('p', { className: 'msg', textContent: said });
@@ -145,7 +113,7 @@ export function mountShowcase(col: HTMLElement, o: ShowcaseOptions) {
   }
 
   function openWall(i: number) {
-    back = () => root.querySelectorAll<HTMLElement>('.wall-row button')[i]?.focus();
+    opener = `[data-swap="${i}"]`;
     const msg = make('p', { className: 'msg' });
     msg.setAttribute('role', 'status');
     const picks = (albums: AlbumRef[]) => {
@@ -170,5 +138,5 @@ export function mountShowcase(col: HTMLElement, o: ShowcaseOptions) {
     h.focus();
   }
 
-  return { render, openWall, say: (t: string) => { status.textContent = t; } };
+  return { render, openCard, openWall, say: (t: string) => { status.textContent = t; } };
 }

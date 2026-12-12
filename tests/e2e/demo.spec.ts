@@ -12,7 +12,7 @@ test('the demo room opens from the landing page with 3 linked covers and no Spot
   await page.getByRole('link', { name: "Peek at John's room" }).click();
   await expect(page).toHaveURL(/\?room=demo$/);
   await expect(page.locator('canvas.room')).toBeVisible();
-  const links = page.locator('a.cover');
+  const links = page.locator('.stage .tags a');
   await expect(links).toHaveCount(3);
   for (let i = 0; i < 3; i++) await expect(links.nth(i)).toHaveAttribute('href', snapshot.albums[i].spotifyUrl);
   await expect(page.getByText(/Liberated Pixel Cup/)).toBeVisible();

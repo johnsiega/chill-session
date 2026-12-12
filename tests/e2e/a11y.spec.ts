@@ -16,8 +16,8 @@ for (const [name, url] of [['landing page', '/'], ['demo room', '/?room=demo']] 
 test('the open album box has no serious or critical axe violations', async ({ page }) => {
   await stubSpotify(page); await page.goto('/?room=me');
   await page.locator('.fan').first().click();
-  await page.locator('.spine').first().hover(); // the lifted record too
-  await expect(page.locator('.front .name')).toBeVisible();
+  await page.locator('.spine').first().hover(); // the popup record too
+  await expect(page.locator('.peek')).toBeVisible();
   expect(await serious(page)).toEqual([]);
 });
 
@@ -36,7 +36,7 @@ test('the now-playing view has no serious or critical axe violations', async ({ 
   await load(page, 'First Light');
   await page.getByRole('button', { name: /02 Halfway/ }).click();
   await page.evaluate(() => (window as unknown as { __sdk: { player: { emit(e: string, d: unknown): void } } }).__sdk.player.emit('player_state_changed', { paused: false, position: 1000, duration: 185_000, track_window: { current_track: { uri: 'spotify:track:tr2', name: 'Halfway' } } }));
-  await expect(page.locator('.now-title')).toBeVisible();
+  await expect(page.locator('.now-title')).toHaveText('Halfway');
   expect(await serious(page)).toEqual([]);
 });
 
@@ -49,7 +49,7 @@ test('an open creature card has no serious or critical axe violations', async ({
 
 test('the wall card has no serious or critical axe violations', async ({ page }) => {
   await stubSpotify(page); await page.goto('/?room=me');
-  await page.locator('.frame-hit span').first().click();
+  await page.locator('.stage .tags button').first().click();
   await expect(page.locator('dialog.card')).toBeVisible();
   expect(await serious(page)).toEqual([]);
 });

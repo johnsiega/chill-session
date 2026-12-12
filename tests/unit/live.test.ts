@@ -19,7 +19,7 @@ describe('toArtists', () => {
 describe('search results', () => {
   it('keep only what the showcase stores, and skip albums without a cover', () => {
     expect(toArtistRefs([artist('z1')])).toEqual([{ id: 'z1', name: 'Artist z1', spotifyUrl: 'https://open.spotify.com/artist/z1' }]);
-    expect(toAlbumRefs([album('y1'), album('y2', { images: [] })])).toEqual([{ id: 'y1', name: 'Album y1', imageUrl: 'https://i.scdn.co/image/y1', spotifyUrl: 'https://open.spotify.com/album/y1', artistNames: ['One'] }]);
+    expect(toAlbumRefs([album('y1'), album('y2', { images: [] })])).toEqual([{ id: 'y1', name: 'Album y1', imageUrl: 'https://i.scdn.co/image/y1', spotifyUrl: 'https://open.spotify.com/album/y1', artistNames: ['One'], artists: [{ id: 'a1', name: 'One', spotifyUrl: 'https://open.spotify.com/artist/a1' }] }]);
   });
 });
 
@@ -28,7 +28,7 @@ describe('rankAlbums', () => {
     const [a, b, c, d] = ['A', 'B', 'C', 'D'].map((x) => album(x));
     const top = [track('1', b), track('2', a), track('3', a), track('4', c), track('5', b), track('6', d)];
     expect(rankAlbums(top).map((x) => [x.id, x.trackCount, x.bestRank])).toEqual([['B', 2, 1], ['A', 2, 2], ['C', 1, 4]]);
-    expect(rankAlbums(top)[0]).toEqual({ id: 'B', name: 'Album B', artistNames: ['One'], imageUrl: 'https://i.scdn.co/image/B', spotifyUrl: 'https://open.spotify.com/album/B', trackCount: 2, bestRank: 1 });
+    expect(rankAlbums(top)[0]).toEqual({ id: 'B', name: 'Album B', artistNames: ['One'], artists: [{ id: 'a1', name: 'One', spotifyUrl: 'https://open.spotify.com/artist/a1' }], imageUrl: 'https://i.scdn.co/image/B', spotifyUrl: 'https://open.spotify.com/album/B', trackCount: 2, bestRank: 1 });
   });
   it('skips albums without a cover', () => {
     expect(rankAlbums([track('1', album('A', { images: [] }))])).toEqual([]);

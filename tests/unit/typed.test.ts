@@ -1,15 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { frame, bar, clock } from '../../src/ui/typed';
-
-describe('frame', () => {
-  it('builds top, bottom and side lines from a repeating pattern, sized in character cells', () => {
-    expect(frame(8, 4, '=#', '#')).toEqual({ top: '+=#=#=#+', bottom: '+=#=#=#+', side: '#\n#' });
-    expect(frame(5, 3, '-', '|')).toEqual({ top: '+---+', bottom: '+---+', side: '|' });
-  });
-  it('draws nothing when the box is too small', () => {
-    expect(frame(1, 5, '-', '|')).toEqual({ top: '', bottom: '', side: '' });
-  });
-});
+import { bar, clock } from '../../src/ui/typed';
 
 describe('bar', () => {
   it('fills in proportion and stays inside its width', () => {

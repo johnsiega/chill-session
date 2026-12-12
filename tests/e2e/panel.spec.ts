@@ -1,66 +1,90 @@
 import { test, expect, type Page } from '@playwright/test';
-import { stubSpotify, ARTISTS } from './spotify';
+import { stubSpotify, load, ARTISTS } from './spotify';
 
-const roomAndSide = async (page: Page) => ({ room: (await page.locator('canvas.room').boundingBox())!, side: (await page.locator('.side').boundingBox())! });
 const crate = (page: Page) => page.getByRole('region', { name: 'Albums and singles' });
+const player = (page: Page) => page.getByRole('region', { name: 'Player' });
+const heading = (page: Page) => page.locator('.side h2');
+const openFirst = async (page: Page) => { await page.goto('/?room=me'); await page.locator('.fan').first().click(); };
 
-test('clicking a fan slides the room left and fills the crate: newest album in front, the rest as spines', async ({ page }) => {
+test('clicking a creature keeps the room on the left and opens the crate on the right, newest first', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 900 });
   await stubSpotify(page);
-  await page.goto('/?room=me');
-  const before = (await page.locator('canvas.room').boundingBox())!;
-  await page.locator('.fan').first().click();
-  const box = crate(page);
-  await expect(box.getByRole('heading', { level: 2 })).toHaveText(ARTISTS[0].name);
-  await expect(box.locator('.front .name')).toHaveText('Second Wind');
-  await expect(box.locator('.front .year')).toHaveText('2022');
-  await expect(box.locator('.spine .n')).toHaveText(['First Light', 'Night Bus']);
-  await expect(box.getByRole('group', { name: 'Jump to' }).getByRole('button')).toHaveText(['Albums', 'Singles and EPs']);
-  await expect(box.getByRole('button', { name: 'Load into player: Second Wind' })).toBeVisible();
-  await expect.poll(async () => { const { room, side } = await roomAndSide(page); return room.x + room.width <= side.x + 1 && room.width < before.width; }).toBe(true);
-  await expect(box.locator('.frame.top')).toHaveText(/^\+[=#]+\+$/);
+  await openFirst(page);
+  await expect(heading(page)).toHaveText(ARTISTS[0].name);
+  await expect(crate(page).locator('.spine')).toHaveText([/Second Wind.*2022/, /First Light.*2018/]);
+  await expect(crate(page).locator('img')).toHaveCount(0); // no covers in the crate (John)
+  const room = (await page.locator('canvas.room').boundingBox())!, side = (await page.locator('.side').boundingBox())!;
+  expect(room.x + room.width).toBeLessThanOrEqual(side.x + 1);
 });
 
-test('a spine lifts on hover with the record peeking out, and a click brings it to the front', async ({ page }) => {
+test('the crate is big enough to read at a glance', async ({ page }) => {
+  await page.setViewportSize({ width: 1911, height: 909 });
   await stubSpotify(page);
-  await page.goto('/?room=me');
-  await page.locator('.fan').first().click();
-  const box = crate(page), spine = box.getByRole('button', { name: 'Bring First Light to the front' });
+  await openFirst(page);
+  const spine = page.locator('.spine').first();
+  expect(await spine.evaluate((e) => parseFloat(getComputedStyle(e).fontSize))).toBeGreaterThanOrEqual(30);
   await spine.hover();
-  await expect(spine).toHaveClass(/lifted/);
-  await expect(box.locator('canvas.peek')).toBeVisible();
-  await spine.click();
-  await expect(box.locator('.front .name')).toHaveText('First Light');
-  await expect(box.locator('.spine .n')).toHaveText(['Second Wind', 'Night Bus']);
+  await expect(page.locator('.peek')).toHaveText('Second Wind (2022)');
+  expect((await page.locator('.peek canvas').boundingBox())!.width).toBeGreaterThan(240);
 });
 
-test('arrow keys flip the crate and the tabs jump to a group', async ({ page }) => {
+test('one click on a record goes straight to its songs, and Records goes back', async ({ page }) => {
   await stubSpotify(page);
-  await page.goto('/?room=me');
-  await page.locator('.fan').first().click();
-  const box = crate(page), front = box.locator('.front .name');
-  await box.locator('.load').focus();
-  await page.keyboard.press('ArrowDown');
-  await expect(front).toHaveText('First Light');
-  await page.keyboard.press('ArrowDown');
-  await expect(front).toHaveText('Night Bus');
-  await page.keyboard.press('ArrowUp');
-  await expect(front).toHaveText('First Light');
-  await box.getByRole('button', { name: 'Singles and EPs' }).click();
-  await expect(front).toHaveText('Night Bus');
-  await expect(box.getByRole('button', { name: 'Singles and EPs' })).toHaveAttribute('aria-pressed', 'true');
-  await box.getByRole('button', { name: 'Albums' }).click();
-  await expect(front).toHaveText('Second Wind');
+  await openFirst(page);
+  await page.locator('.spine', { hasText: 'First Light' }).click();
+  await expect(crate(page)).toBeHidden(); // no list, no tabs left over
+  await expect(page.getByRole('button', { name: 'Singles and EPs' })).toBeHidden();
+  await expect(player(page).locator('.now-title')).toHaveText('First Light');
+  await expect(player(page)).toContainText('Pick a song.');
+  await expect(player(page).locator('.tracks button')).toHaveCount(3);
+  await page.getByRole('button', { name: '< Records' }).click();
+  await expect(player(page)).toBeHidden();
+  await expect(page.locator('.spine', { hasText: 'First Light' })).toBeFocused();
 });
 
-test('Escape slides the room back, centred, and returns focus to the artist', async ({ page }) => {
+test('the cover and title are there while the songs still load', async ({ page }) => {
+  await stubSpotify(page);
+  await page.route('https://api.spotify.com/v1/albums/**', async (r) => { await new Promise((ok) => setTimeout(ok, 800)); await r.fallback(); });
+  await openFirst(page);
+  await load(page, 'First Light');
+  await expect(player(page).locator('.now-title')).toHaveText('First Light');
+  await expect(player(page)).toContainText('Loading…');
+  await expect(player(page).locator('.tracks button')).toHaveCount(3);
+});
+
+test('a slow album never replaces the one you opened after it', async ({ page }) => {
+  await stubSpotify(page);
+  await page.route('https://api.spotify.com/v1/albums/al1/**', async (r) => { await new Promise((ok) => setTimeout(ok, 800)); await r.fulfill({ json: { items: [], next: null } }); });
+  await openFirst(page);
+  await load(page, 'First Light');
+  await page.getByRole('button', { name: '< Records' }).click();
+  await load(page, 'Second Wind');
+  await expect(player(page).locator('.tracks button')).toHaveCount(3);
+  await page.waitForTimeout(1000);
+  await expect(player(page).locator('.now-title')).toHaveText('Second Wind');
+  await expect(player(page).locator('.tracks button')).toHaveCount(3);
+});
+
+test('tabs switch between albums and singles, and arrow keys walk the records', async ({ page }) => {
+  await stubSpotify(page);
+  await openFirst(page);
+  await page.locator('.spine').first().focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(page.locator('.spine').nth(1)).toBeFocused();
+  await expect(page.locator('.peek')).toContainText('First Light');
+  await page.getByRole('button', { name: 'Singles and EPs' }).click();
+  await expect(page.getByRole('button', { name: 'Singles and EPs' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.spine')).toHaveText([/Night Bus.*2023/]);
+});
+
+test('a creature opens from the keyboard, and Escape closes the panel and returns to it', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 900 });
   await stubSpotify(page);
   await page.goto('/?room=me');
-  const artist = page.locator(`[data-artist="${ARTISTS[1].id}"]`);
+  const artist = page.getByRole('button', { name: ARTISTS[1].name, exact: true });
   await artist.focus();
   await page.keyboard.press('Enter');
-  await expect(page.locator('.albums h2')).toBeFocused();
+  await expect(heading(page)).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(page.locator('.side')).toBeHidden();
   await expect(artist).toBeFocused();
@@ -72,50 +96,55 @@ test('Escape slides the room back, centred, and returns focus to the artist', as
 
 test('the Close button closes the panel too', async ({ page }) => {
   await stubSpotify(page);
-  await page.goto('/?room=me');
-  await page.locator('.fan').first().click();
+  await openFirst(page);
   await page.getByRole('button', { name: '[x] Close' }).click();
   await expect(page.locator('.side')).toBeHidden();
 });
 
-test('on a phone the crate stacks under the room, and a tap brings a record to the front', async ({ page }) => {
+test('on a phone the panel comes into view under the room, and a tap opens a record', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await stubSpotify(page);
-  await page.goto('/?room=me');
-  await page.locator('.fan').first().click();
+  await openFirst(page);
   await expect(page.locator('.spine')).toHaveCount(2);
-  const { room, side } = await roomAndSide(page);
-  expect(side.y).toBeGreaterThanOrEqual(room.y + room.height - 1);
+  await expect(heading(page)).toBeInViewport();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
-  await page.getByRole('button', { name: 'Bring Night Bus to the front' }).click();
-  await expect(page.locator('.front .name')).toHaveText('Night Bus');
+  await load(page, 'Night Bus');
+  await expect(player(page).locator('.now-title')).toBeInViewport();
+  await expect(player(page).locator('.tracks button')).toHaveCount(3);
 });
 
 for (const [width, radius] of [[1280, 8], [390, 4]] as const) {
-  test(`the front cover is unaltered with ${radius}px corners at ${width}px wide`, async ({ page }) => {
+  test(`the album cover is unaltered with ${radius}px corners at ${width}px wide, with a Spotify link beside it`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await stubSpotify(page);
-    await page.goto('/?room=me');
-    await page.locator('.fan').first().click();
-    const img = page.locator('.front-cover img');
-    await img.scrollIntoViewIfNeeded();
-    await expect(page.locator('.front-cover')).toHaveAttribute('href', 'https://open.spotify.com/album/al2');
-    expect(await img.evaluate((e) => { const s = getComputedStyle(e), r = e.getBoundingClientRect(); return { transform: s.transform, filter: s.filter, opacity: s.opacity, radius: parseFloat(s.borderTopLeftRadius), square: Math.abs(r.width - r.height) < 0.5, onTop: document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === e }; }))
+    await openFirst(page);
+    await load(page, 'Second Wind');
+    const img = player(page).locator('.now img');
+    await expect(player(page).locator('.now-title a')).toHaveAttribute('href', 'https://open.spotify.com/album/al2');
+    await img.evaluate((e) => e.getAnimations({ subtree: false }).length); // the panel has settled
+    await expect.poll(() => img.evaluate((e) => { const s = getComputedStyle(e), r = e.getBoundingClientRect(); return { transform: s.transform, filter: s.filter, opacity: s.opacity, radius: parseFloat(s.borderTopLeftRadius), square: Math.abs(r.width - r.height) < 0.5, onTop: document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === e }; }))
       .toEqual({ transform: 'none', filter: 'none', opacity: '1', radius, square: true, onTop: true });
   });
 }
 
 test('a used-up quota shows its message in the crate, and the room stays', async ({ page }) => {
   await stubSpotify(page, { fail: { '/artists/ar1/albums': { status: 429, body: { reason: 'QUOTA_EXCEEDED' } } } });
-  await page.goto('/?room=me');
-  await page.locator('.fan').first().click();
-  await expect(page.locator('.albums [role="alert"]')).toHaveText("Spotify's limit for this app is used up. Try again later.");
-  await expect(page.locator('a.cover')).toHaveCount(3);
+  await openFirst(page);
+  await expect(crate(page).getByRole('alert')).toHaveText("Spotify's limit for this app is used up. Try again later.");
+  await expect(page.locator('.stage .cover')).toHaveCount(3);
+});
+
+test('songs that fail to load say so under the album', async ({ page }) => {
+  await stubSpotify(page, { fail: { '/albums/al1/tracks': { status: 500 } } });
+  await openFirst(page);
+  await load(page, 'First Light');
+  await expect(player(page).getByRole('alert')).toHaveText("Spotify didn't answer. Try again later.");
+  await expect(player(page).locator('.now-title')).toHaveText('First Light');
 });
 
 test('the demo room opens the crate too (empty until /save-demo fills it)', async ({ page }) => {
   await stubSpotify(page, { signedIn: false });
   await page.goto('/?room=demo');
   await page.locator('.fan').first().click();
-  await expect(page.locator('.albums')).toContainText('No albums or singles to show.');
+  await expect(crate(page)).toContainText('No albums or singles to show.');
 });
