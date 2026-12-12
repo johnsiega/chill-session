@@ -68,4 +68,4 @@ TypeScript and Vite, with the room drawn on a plain 2D canvas. The tour uses [dr
 
 ## License
 
-No license has been chosen for the code yet, so all rights are reserved for now. The sprites above keep their own licenses.
+The code is under the [MIT license](LICENSE). The sprites above keep their own licenses, and Spotify's logo and content are not covered by it.

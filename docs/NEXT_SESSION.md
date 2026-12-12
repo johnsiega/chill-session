@@ -2,7 +2,7 @@
 
 Public repo: https://github.com/johnsiega/chill-session, live at https://johnsiega.github.io/chill-session/. **Every push to `main` publishes the site.** Work is on `phase-1`; fast-forward `main` to publish.
 
-John still has to add `https://johnsiega.github.io/chill-session/callback` to the Spotify app's redirect URIs, and to choose a license for the code.
+John still has to add `https://johnsiega.github.io/chill-session/callback` to the Spotify app's redirect URIs. The code is MIT licensed.
 
 ## Start here
 John's walkthrough (`docs/mockups/2026-12-11-sequence.html`) is built into the app: `docs/superpowers/plans/2026-12-12-walkthrough-into-app.md`. 122 unit and 94 browser tests pass.
