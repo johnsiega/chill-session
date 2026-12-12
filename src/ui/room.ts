@@ -9,7 +9,7 @@ import logoUrl from '../assets/spotify/logo-white.svg';
 import { CELL, project } from '../room/grid';
 import { buildScene, coverAt, FAN_SPOTS } from '../room/scene';
 import { loadSheets } from '../room/skeleton';
-import type { CreatureId } from '../room/creatures';
+import { CREATURES, type CreatureId } from '../room/creatures';
 import { bpmFor, stepMs } from '../room/tempo';
 import { paint, type Pointer } from '../room/render';
 import { addToRoom, defaults, loadArrangement, saveArrangement, toRelease, toRoster, type AlbumRef, type Arrangement, type ArtistRef } from '../data/arrangement';
@@ -36,7 +36,6 @@ export async function mountRoom(el: HTMLElement, model: RoomModel, source: Sourc
   let arr: Arrangement = loadArrangement(localStorage, opts.key, defaults(opts.topArtists, opts.topAlbums));
   arr.wall = arr.wall.map((w) => (w.artists ? w : opts.topAlbums.find((t) => t.id === w.id) ?? w)); // walls saved before covers knew their artists
   let crew: Member[] = [];
-  let shown: number | null = null; // the welcome reveals the crew one at a time
 
   const refit = () => {
     const scale = Math.min(1, scene.clientWidth / 1120, Math.max(innerHeight, 600) / 1120); // the whole room fits on screen
@@ -66,8 +65,7 @@ export async function mountRoom(el: HTMLElement, model: RoomModel, source: Sourc
   let userPaused = false; // starts moving even with reduced motion set (John's call); the button stops it
   let timer = 0;
   const moving = () => bpmFor(rug) > 0 && !userPaused;
-  const visible = () => (shown === null ? crew : crew.slice(0, shown));
-  const draw = () => paint(ctx, buildScene({ fans: visible().map((m) => m.artist.name), track: rug?.trackName ?? null, covers: arr.wall.length, step }), sheets, visible().map((m) => m.creature), moving() ? step : null, pointer);
+  const draw = () => paint(ctx, buildScene({ fans: crew.map((m) => m.artist.name), track: rug?.trackName ?? null, covers: arr.wall.length, step }), sheets, crew.map((m) => m.creature), moving() ? step : null, pointer);
 
   /** A cover opens its own album here; the link back to Spotify sits beside it, as their rules ask. */
   function coverParts(album: AlbumRef, i: number) {
@@ -104,7 +102,7 @@ export async function mountRoom(el: HTMLElement, model: RoomModel, source: Sourc
   }
   function placeFans() {
     stage.querySelectorAll('.fan').forEach((n) => n.remove());
-    visible().forEach((m, n) => {
+    crew.forEach((m, n) => {
       const [c, r] = project(...FAN_SPOTS[n]);
       const hit = Object.assign(document.createElement('button'), { type: 'button', className: 'fan' });
       hit.setAttribute('aria-label', m.artist.name);
@@ -164,12 +162,10 @@ export async function mountRoom(el: HTMLElement, model: RoomModel, source: Sourc
       if (next?.trackName === rug?.trackName && next?.isPlaying === rug?.isPlaying) return;
       rug = next; say(); run();
     },
-    /** For the welcome: draw only the first n of the crew (null = everyone). */
-    reveal(n: number | null) { shown = n; placeFans(); draw(); },
-    crewCount: () => crew.length,
-    /** True while the room still holds your top artists in order. */
-    holdsTopArtists: () => crew.length > 0 && crew.every((m, i) => opts.topArtists[i]?.id === m.artist.id),
-    scene,
+    sheets,
+    closePanel: () => panel.hide(),
+    /** The creature named after this artist, in the room or the roster. */
+    creatureFor: (artistId: string) => CREATURES.find((c) => arr.names[c]?.id === artistId),
   };
   // A null state means playback left this browser; the 15 s check says what plays elsewhere.
   source.playback?.onState((s) => { if (s) handle.setNowPlaying({ trackName: s.trackName, isPlaying: !s.paused }); });

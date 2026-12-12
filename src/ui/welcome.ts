@@ -1,73 +1,104 @@
-// Plays once after sign-in: a sunbeam, the crew stepping in, then a three-card tour.
+// Plays once after sign-in: your top artists step out of the light one at a time, then all together.
+import { drawCreature } from '../room/skeleton';
+import { spriteOf, type CreatureId } from '../room/creatures';
+import { topTitle } from '../room/title';
+import { paintBurst } from './burst';
+import logoUrl from '../assets/spotify/logo-white.svg';
+
 const KEY = 'chill-session.welcomed';
-const CARDS = [
-  "They're in your room now. Click one to open their albums and play a song.",
-  'Rename or swap creatures in the roster below. Any artist on Spotify can join.',
-  'Click the wall to hang any album.',
-];
 const make = <K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> = {}) => Object.assign(document.createElement(tag), props);
 
 export const welcomed = (store: Storage = localStorage) => store.getItem(KEY) !== null;
 
-type Room = { reveal(n: number | null): void; crewCount(): number; holdsTopArtists(): boolean };
+export type Guest = { name: string; creature: CreatureId };
 
-function lineFor(count: number, top: boolean) {
-  if (!count) return 'Your room is empty for now.';
-  if (!top) return count === 1 ? '1 creature is in your room.' : `${count} creatures are in your room.`;
-  return count === 1 ? 'Your top artist from the last 6 months on Spotify.' : `Your top ${count} artists from the last 6 months on Spotify.`;
+function portrait(sheets: Map<string, HTMLImageElement>, id: CreatureId) {
+  const c = make('canvas', { width: 108, height: 108 });
+  drawCreature(c.getContext('2d')!, sheets.get(spriteOf(id))!, 54, 102);
+  return c;
+}
+/** The creature's shape in white: what you see in the light before it turns into itself. */
+function silhouette(sheets: Map<string, HTMLImageElement>, id: CreatureId) {
+  const probe = make('canvas', { width: 32, height: 32 }).getContext('2d', { willReadFrequently: true })!;
+  probe.drawImage(sheets.get(spriteOf(id))!, 0, 0);
+  const px = probe.getImageData(0, 0, 32, 32).data;
+  const rows = [...Array(1024).keys()].filter((k) => px[k * 4 + 3] > 110);
+  const low = rows.length ? (rows[rows.length - 1] >> 5) + 1 : 32;
+  const c = make('canvas', { width: 108, height: 108, className: 'shadow' });
+  const ctx = c.getContext('2d')!;
+  ctx.fillStyle = '#fff';
+  for (const k of rows) ctx.fillRect(6 + (k % 32) * 3, 102 - low * 3 + (k >> 5) * 3, 3, 3); // same spot as drawCreature
+  return c;
 }
 
-export function playWelcome(scene: HTMLElement, room: Room, after: () => void) {
-  const count = room.crewCount();
-  const col = scene.parentElement!;
-  col.querySelectorAll('.welcome, .welcome-panel, .skip-intro').forEach((n) => n.remove());
-  // The light lives in the stage, under the wall covers; the words sit below the room. Nothing goes over a cover.
-  const layer = make('div', { className: 'welcome' });
-  const panel = make('div', { className: 'welcome-panel' });
-  const beam = make('pre', { className: 'beam', textContent: Array.from({ length: 48 }, (_, i) => ' '.repeat(i * 2) + '/  /  /  /  /  /  /  /').join('\n') });
-  beam.setAttribute('aria-hidden', 'true');
-  const line = make('p', { className: 'welcome-line' });
-  line.setAttribute('role', 'status');
-  const tour = make('div', { className: 'tour', hidden: true });
-  tour.setAttribute('role', 'dialog');
-  tour.setAttribute('aria-label', 'Welcome');
-  const skipNow = make('button', { type: 'button', className: 'skip-intro', textContent: 'Skip' });
-  layer.append(beam);
-  panel.append(line, tour);
-  scene.querySelector('.stage')!.append(layer);
-  scene.after(panel);
-  col.querySelector('.bar')!.append(skipNow);
-  room.reveal(0);
-  const timers: number[] = [];
-  const later = (ms: number, f: () => void) => timers.push(window.setTimeout(f, ms));
-  for (let i = 1; i <= count; i++) later(2000 + 500 * i, () => room.reveal(i));
-  later(2000 + 500 * count + 300, () => {
-    line.textContent = lineFor(count, room.holdsTopArtists());
-    show(0);
-  });
+export function playWelcome(app: HTMLElement, guests: Guest[], sheets: Map<string, HTMLImageElement>, done: (walkedIn: boolean) => void) {
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const n = guests.length;
+  const root = make('div', { className: 'welcome' });
+  root.setAttribute('role', 'region');
+  root.setAttribute('aria-label', 'Welcome');
+  const burst = make('canvas', { className: 'burst' });
+  burst.setAttribute('aria-hidden', 'true');
+  const title = make('pre', { className: 'title', textContent: topTitle(n) });
+  title.setAttribute('aria-hidden', 'true');
+  const box = make('div', { className: 'stagebox' });
+  box.setAttribute('aria-live', 'polite');
+  const line = make('p', { className: 'say', hidden: true, textContent: n === 1 ? 'Your top artist from the last 6 months on Spotify.' : `Your top ${n} artists from the last 6 months on Spotify.` });
+  const button = (text: string, run: () => void, className = '') => { const b = make('button', { type: 'button', textContent: text, className }); b.addEventListener('click', run); return b; };
+  const next = button('Next', () => show(beat + 1));
+  const skip = button('Skip', () => end(false));
+  const walk = button('Walk in', () => end(true), 'primary');
+  let paused = still;
+  const motion = button(paused ? 'Play motion' : 'Pause motion', () => { paused = !paused; motion.textContent = paused ? 'Play motion' : 'Pause motion'; });
+  const row = make('div', { className: 'row' });
+  row.append(next, skip, walk, motion);
+  root.append(burst, make('h1', { className: 'sr-only', textContent: `Top ${n}` }), title, box, line, row, make('img', { className: 'logo', src: logoUrl, alt: 'Spotify', width: 128 }));
 
-  function show(n: number) {
-    skipNow.remove();
-    tour.hidden = false;
-    const last = n === CARDS.length - 1;
-    const next = make('button', { type: 'button', textContent: last ? 'Done' : 'Next' });
-    next.addEventListener('click', () => (last ? end() : show(n + 1)));
-    const skip = make('button', { type: 'button', textContent: 'Skip' });
-    skip.addEventListener('click', end);
-    tour.replaceChildren(make('p', { textContent: CARDS[n] }), next, skip);
-    next.focus({ preventScroll: true });
-    tour.scrollIntoView({ block: 'end' }); // as much of the room as fits stays above the card
-  }
-  function end() {
+  let beat = 0, breath = 0;
+  let timers: number[] = [];
+  const later = (ms: number, f: () => void) => timers.push(window.setTimeout(f, ms));
+  const paint = () => paintBurst(burst, breath);
+
+  function show(i: number) {
     timers.forEach(clearTimeout);
-    layer.remove();
-    panel.remove();
-    skipNow.remove();
-    room.reveal(null);
-    localStorage.setItem(KEY, '1');
-    after();
+    timers = [];
+    beat = i;
+    const solo = i < n;
+    box.className = `stagebox ${solo ? 'solo' : 'five'}`;
+    box.replaceChildren(...(solo ? [guests[i]] : guests).map((g, k) => {
+      const who = make('div', { className: 'who' });
+      who.append(portrait(sheets, g.creature), ...(solo ? [silhouette(sheets, g.creature)] : []));
+      const fig = make('figure');
+      fig.style.setProperty('--d', `${k * 50}ms`);
+      fig.append(who, make('figcaption', { textContent: g.name }));
+      return fig;
+    }));
+    next.hidden = skip.hidden = !solo;
+    walk.hidden = line.hidden = solo;
+    if (!solo) { walk.focus({ preventScroll: true }); return; }
+    if (still) { box.classList.add('lit'); return; } // reduced motion: no silhouette, and Next moves on
+    later(900, () => box.classList.add('lit'));
+    later(2300, () => show(i + 1));
   }
-  skipNow.addEventListener('click', end);
-  window.scrollTo(0, 0); // a replay is clicked from below the room; Skip is up here
-  skipNow.focus({ preventScroll: true });
+  function end(walkedIn: boolean) {
+    timers.forEach(clearTimeout);
+    clearInterval(breathing);
+    removeEventListener('keydown', onKey, true);
+    removeEventListener('resize', paint);
+    root.remove();
+    app.hidden = false;
+    localStorage.setItem(KEY, '1');
+    done(walkedIn);
+  }
+  const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopImmediatePropagation(); end(false); } };
+
+  app.hidden = true;
+  document.body.append(root);
+  window.scrollTo(0, 0);
+  paint();
+  const breathing = window.setInterval(() => { if (!paused) { breath += 0.15; paint(); } }, 120);
+  addEventListener('keydown', onKey, true);
+  addEventListener('resize', paint);
+  show(0);
+  if (!walk.matches(':focus')) next.focus({ preventScroll: true });
 }

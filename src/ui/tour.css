@@ -1,0 +1,16 @@
+/* driver.js dims the page, so no cover art is on screen while it runs */
+.touring .cover, .touring .tags, .touring .now img { visibility: hidden; }
+.driver-popover.typed { background: #000; color: #fff; border: 2px solid #fff; border-radius: 0; box-shadow: none; max-width: min(340px, calc(100vw - 24px)); padding: 16px 18px; }
+.driver-popover.typed * { font-family: Consolas, "Cascadia Mono", monospace; }
+.driver-popover.typed .driver-popover-description { font-size: 20px; line-height: 1.45; }
+.driver-popover.typed .driver-popover-arrow { display: none; }
+.driver-popover.typed button { all: unset; box-sizing: border-box; cursor: pointer; border: 2px solid #fff; min-height: 44px; min-width: 64px; padding: 8px 16px; font-size: 16px; color: #fff; text-align: center; text-shadow: none; }
+.driver-popover.typed button:focus-visible { outline: 3px dashed #fff; outline-offset: 3px; }
+.driver-popover.typed .driver-popover-close-btn { position: static; width: auto; height: auto; }
+.driver-popover.typed .driver-popover-footer { margin-top: 12px; }
+.driver-popover.typed .driver-popover-progress-text { display: none; }
+.tour-cursor { position: fixed; left: 0; top: 0; width: 40px; height: 48px; z-index: 2147483647; pointer-events: none; translate: -6px -4px; }
+.tour-caption { position: fixed; left: 16px; bottom: 16px; z-index: 30; box-sizing: border-box; max-width: min(520px, calc(100% - 32px)); background: #000; border: 2px solid #fff; padding: 12px 18px; font-size: 20px; }
+.tour-caption p { margin: 0 0 12px; }
+.tour-caption .row { justify-content: flex-start; }
+@media (max-width: 999px) { .tour-caption { position: static; margin: 64px 12px 0; } }

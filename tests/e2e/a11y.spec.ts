@@ -54,8 +54,14 @@ test('the wall card has no serious or critical axe violations', async ({ page })
   expect(await serious(page)).toEqual([]);
 });
 
-test('the welcome’s tour card has no serious or critical axe violations', async ({ page }) => {
+test('the welcome and the tour card have no serious or critical axe violations', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await stubSpotify(page, { welcome: true }); await page.goto('/?room=me');
-  await expect(page.getByRole('dialog', { name: 'Welcome' })).toBeVisible({ timeout: 10_000 });
+  const welcome = page.getByRole('region', { name: 'Welcome' });
+  await expect(welcome).toBeVisible();
+  expect(await serious(page)).toEqual([]);
+  for (let i = 0; i < 5; i++) await welcome.getByRole('button', { name: 'Next' }).click();
+  await welcome.getByRole('button', { name: 'Walk in' }).click();
+  await expect(page.locator('.driver-popover')).toBeVisible();
   expect(await serious(page)).toEqual([]);
 });

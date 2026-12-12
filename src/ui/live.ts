@@ -7,6 +7,7 @@ import type { Release, RoomModel, Track } from '../data/types';
 import { toAlbumRefs, toArtistRefs, toNowPlaying, toReleases, toTracks, type SAlbum, type SArtist, type STrack, type SNowPlaying } from '../data/live';
 import { mountRoom } from './room';
 import { playWelcome, welcomed } from './welcome';
+import { CREATURES } from '../room/creatures';
 
 const home = (note?: string) => location.replace(import.meta.env.BASE_URL + (note ? `?note=${note}` : ''));
 
@@ -41,11 +42,22 @@ export async function mountLive(app: HTMLElement) {
     },
     signOut: () => { signOut(); home(); },
   }, { key: 'chill-session.arrangement.me', topArtists: model.artists, topAlbums: model.albums });
-  const welcome = () => playWelcome(room.scene, room, () => app.querySelector<HTMLElement>('.bar button')?.focus());
-  const again = Object.assign(document.createElement('button'), { type: 'button', className: 'again', textContent: 'Show the welcome' });
-  again.addEventListener('click', welcome);
-  app.querySelector('.logo')!.after(again);
-  if (!welcomed()) welcome();
+  // your Spotify top artists, whoever is in the room now, so "top 5" stays true on a replay
+  const artists = model.artists.slice(0, 5);
+  const welcome = () => {
+    room.closePanel();
+    const crew = artists.map((x, i) => ({ name: x.name, creature: room.creatureFor(x.id) ?? CREATURES[i] }));
+    playWelcome(app, crew, room.sheets, (walkedIn) => {
+      if (walkedIn) void import('./tour').then((m) => m.startTour(room.closePanel));
+      else app.querySelector<HTMLElement>('.bar button')?.focus();
+    });
+  };
+  if (artists.length) {
+    const again = Object.assign(document.createElement('button'), { type: 'button', className: 'again', textContent: 'Show the welcome' });
+    again.addEventListener('click', welcome);
+    app.querySelector('.showcase')!.before(again);
+    if (!welcomed()) welcome();
+  }
   window.setInterval(() => {
     if (document.visibilityState !== 'visible') return;
     guard(api.get<SNowPlaying>('/me/player/currently-playing')).then((b) => room.setNowPlaying(toNowPlaying(b)), () => {}); // the rug keeps its last song on a failed check

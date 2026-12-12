@@ -59,7 +59,7 @@ pre.title { margin: 0; padding: 4px 12px; background: #000; font: bold clamp(5.5
 .tabs button { border-color: #ff3b30; color: #ff3b30; }
 .tabs button[aria-pressed="true"] { background: #ff3b30; color: #000; }
 .albums { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
-.crate { position: relative; min-height: 340px; }
+.crate { --peek: clamp(190px, 16vw, 300px); position: relative; min-height: 340px; }
 .spines { list-style: none; margin: 0; padding: 0; }
 .spine { display: flex; align-items: center; width: 100%; min-height: 64px; padding: 0; border: 0; white-space: nowrap; overflow: hidden; text-align: left; font-size: clamp(22px, 1.9vw, 32px); transition: transform 150ms var(--out); user-select: none; }
 .spine .n { overflow: hidden; text-overflow: ellipsis; }
@@ -67,7 +67,7 @@ pre.title { margin: 0; padding: 4px 12px; background: #000; font: bold clamp(5.5
 .spine .year { color: #999; }
 .spine:focus-visible { outline-offset: -3px; transition: none; color: #ff3b30; }
 @media (hover: hover) and (pointer: fine) { .spine:not(:disabled):hover { background: #000; color: #ff3b30; transform: translateX(14px); } }
-.peek { position: absolute; right: 8px; box-sizing: border-box; width: min(300px, 60%); padding: 14px; pointer-events: none; background: #000; border: 2px solid #ff3b30; text-align: center; font-weight: bold; font-size: 24px; line-height: 1.25; opacity: 0; transform: translateY(6px) scale(0.97); transition: opacity 150ms var(--out), transform 150ms var(--out); }
+.peek { position: absolute; right: 0; box-sizing: border-box; width: var(--peek); padding: 14px; pointer-events: none; background: #000; border: 2px solid #ff3b30; text-align: center; font-weight: bold; font-size: 24px; line-height: 1.25; opacity: 0; transform: translateY(6px) scale(0.97); transition: opacity 150ms var(--out), transform 150ms var(--out); }
 .peek.on { opacity: 1; transform: none; }
 .peek canvas { display: block; width: 100%; margin-bottom: 8px; image-rendering: pixelated; }
 .player { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
@@ -94,7 +94,7 @@ pre.title { margin: 0; padding: 4px 12px; background: #000; font: bold clamp(5.5
   .albums, .player { flex: 1; }
   .crate, .songs { flex: 1; min-height: 0; }
   .songs, .spines { overflow-y: auto; }
-  .crate { overflow: hidden; }
+  .crate { overflow: hidden; padding-right: calc(var(--peek) + 20px); } /* the popup record has its own column */
   .spines { height: 100%; }
 }
 @media (min-width: 1024px) { .now img { border-radius: 8px; } }
@@ -102,7 +102,7 @@ pre.title { margin: 0; padding: 4px 12px; background: #000; font: bold clamp(5.5
 @media (max-width: 999px) {
   .bar { position: absolute; }
   .room-col { padding-top: 64px; }
-  .stage .cover, .stage .tags { display: none; }
+  .stage .cover, .stage .tags, .peek { display: none; }
   .shelf { display: flex; }
 }
 @keyframes slide { from { transform: translateX(40px); opacity: 0; } }
@@ -130,12 +130,24 @@ dialog.card .picks button[aria-pressed="true"] { background: #fff; color: #000; 
 .album-pick { display: grid; justify-items: center; gap: 0.25rem; width: 14ch; }
 .album-picks a { color: #999; font-size: 12px; }
 .ghost { position: fixed; z-index: 10; pointer-events: none; background: #000; border: 2px dashed #fff; padding: 0.1rem 0.5ch; font-size: 13px; }
-.welcome { position: absolute; inset: 0; z-index: 1; overflow: hidden; background: rgba(0, 0, 0, 0.6); animation: settle 0.6s ease 2s forwards; }
-.welcome-panel { display: grid; justify-items: center; gap: 0.75rem; padding: 0.75rem 1rem 0; }
-@keyframes settle { to { background: rgba(0, 0, 0, 0.3); } }
-.beam { position: absolute; top: 0; left: 0; margin: 0; color: #ffd25a; opacity: 0.55; pointer-events: none; animation: sweep 2s ease-out; }
-@keyframes sweep { from { transform: translate(-60%, -60%); opacity: 0; } }
-.welcome-line { margin: 0; color: #ffd25a; font-weight: bold; text-align: center; }
-.welcome-line:empty { display: none; }
-.tour { display: grid; gap: 0.75rem; justify-items: start; max-width: 40ch; padding: 1rem; background: #000; border: 2px solid #ffd25a; }
+/* the welcome replaces the room, so nothing here can sit on a cover */
+.welcome { position: relative; box-sizing: border-box; min-height: 100vh; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 2vh; padding: 3vh 16px 24px; background: #142021; }
+.welcome > .burst { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+.welcome > :not(.burst) { position: relative; }
+.welcome pre.title { background: none; font-size: clamp(9px, 1.5vw, 24px); text-shadow: 3px 3px 0 #000; }
+.stagebox { flex: 1; display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: 2vw; }
+.stagebox figure { margin: 0; display: grid; justify-items: center; gap: 10px; animation: enter 350ms var(--out) both; animation-delay: var(--d, 0ms); }
+.who { position: relative; }
+.who canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; transition: opacity 400ms var(--out); }
+.who .shadow { position: absolute; inset: 0; }
+.solo .who { width: min(50vh, 78vw); height: min(50vh, 78vw); }
+.five .who { width: clamp(96px, 14vw, 240px); height: clamp(96px, 14vw, 240px); }
+.stagebox figcaption { background: #000; border: 2px solid #fff; padding: 4px 14px; font-weight: bold; }
+.solo figcaption { font-size: clamp(24px, 3vw, 44px); transition: opacity 400ms var(--out), transform 400ms var(--out); }
+.solo:not(.lit) figcaption { opacity: 0; transform: translateY(8px); }
+.solo:not(.lit) .who > canvas:not(.shadow) { opacity: 0; }
+.lit .who .shadow { opacity: 0; }
+.welcome .logo { margin-top: 0; }
+@keyframes enter { from { opacity: 0; transform: translateY(10px) scale(0.95); } }
+@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
 .again { display: block; margin: 0.5rem auto; }
