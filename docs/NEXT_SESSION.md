@@ -19,7 +19,7 @@ Rules for the build:
 - The guide never starts a song: that would take over the user's playback. The user's own click ends the tour.
 - driver.js and mouse-animations are devDependencies for the mock. Using them in the app makes them its first runtime dependencies.
 - Left for the build: the big record popup covers the end of a few neighbouring spines (the build could keep a column free for it). A real click anywhere ends the guided demo.
-- Open question: welcome as one artist per full screen (as mocked, ending on all five) or all five at once?
+- Welcome (John decided): one artist per screen, then all five together, as mocked.
 
 ## First round (kept for the original wording)
 Mocks: `docs/mockups/2026-12-11-nitpicks.html`, opened through the dev server at http://127.0.0.1:5173/docs/mockups/2026-12-11-nitpicks.html. Get John's yes on them before building.
