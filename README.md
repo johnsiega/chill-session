@@ -58,7 +58,7 @@ The browser tests use a fake Spotify, so they need no account.
 
 ## How it is built
 
-TypeScript and Vite, with the room drawn on a plain 2D canvas. The tour uses [driver.js](https://driverjs.com/) and [mouse-animations](https://www.npmjs.com/package/mouse-animations). Design notes and plans are in [`docs/`](docs/). Pushing to `main` publishes the site with [GitHub Pages](.github/workflows/pages.yml).
+TypeScript and Vite, with the room drawn on a plain 2D canvas. The tour uses [driver.js](https://driverjs.com/) and [mouse-animations](https://www.npmjs.com/package/mouse-animations). Design notes and plans are in [`docs/`](docs/). Changes reach `main` through a pull request, and only after the unit and browser tests pass; merging [publishes the site](.github/workflows/pages.yml) to GitHub Pages.
 
 ## Credits
 

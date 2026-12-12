@@ -1,6 +1,6 @@
 # Where to pick up (written 2026-12-12)
 
-Public repo: https://github.com/johnsiega/chill-session, live at https://johnsiega.github.io/chill-session/. **Every push to `main` publishes the site.** Work is on `phase-1`; fast-forward `main` to publish.
+Public repo: https://github.com/johnsiega/chill-session, live at https://johnsiega.github.io/chill-session/. **Merging into `main` publishes the site.** `main` is protected: work on `phase-1`, push it, open a pull request, merge once the `test` check passes, then pull `main` and move `phase-1` up to it. Dependabot, secret scanning, push protection and CodeQL are on.
 
 John still has to add `https://johnsiega.github.io/chill-session/callback` to the Spotify app's redirect URIs. The code is MIT licensed.
 
