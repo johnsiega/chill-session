@@ -148,3 +148,23 @@ test('the demo room opens the crate too (empty until /save-demo fills it)', asyn
   await page.locator('.fan').first().click();
   await expect(crate(page)).toContainText('No albums or singles to show.');
 });
+
+for (const [width, height] of [[1911, 909], [390, 844]] as const) {
+  test(`long album names wrap instead of being cut off at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await stubSpotify(page);
+    const long = ["(What's the Story) Morning Glory?", 'Standing on the Shoulder of Giants'];
+    await page.route('https://api.spotify.com/v1/artists/*/albums**', (r) => r.fulfill({ json: { items: long.map((name, i) => ({ id: `long${i}`, name, album_type: 'album', release_date: '1995-01-01', images: [{ url: 'https://i.scdn.co/image/x' }], uri: `spotify:album:long${i}`, artists: [], external_urls: { spotify: 'https://open.spotify.com/album/x' } })), next: null } }));
+    await openFirst(page);
+    await expect(page.locator('.spine .n')).toHaveText(long);
+    expect(await page.locator('.spine .n').evaluateAll((ns) => ns.map((n) => n.scrollWidth <= n.clientWidth && n.scrollHeight <= n.parentElement!.clientHeight))).toEqual([true, true]);
+  });
+}
+
+test('hovering a wall cover puts no white edge around the art', async ({ page }) => {
+  await stubSpotify(page);
+  await page.goto('/?room=me');
+  const cover = page.locator('.stage .cover').first();
+  await cover.hover();
+  await expect(cover).toHaveCSS('background-color', 'rgb(0, 0, 0)');
+});

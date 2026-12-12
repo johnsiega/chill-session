@@ -39,6 +39,10 @@ export async function startTour(closePanel: () => void) {
     removeEventListener('keydown', onKey, true);
     removeEventListener('pointerdown', takeOver, true);
     removeEventListener('click', takeOver, true);
+    // the card had focus: hand it to the panel or the room, not the top of the page
+    const q = (s: string) => document.querySelector<HTMLElement>(s);
+    // focus was on the card or wherever the guide left it: the open panel first, else the room
+    (q('.side:not([hidden]) h2') ?? q('.fan'))?.focus({ preventScroll: true });
   };
   const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopImmediatePropagation(); e.preventDefault(); end(); } }; // the panel stays open
   const takeOver = (e: Event) => { if (e.isTrusted && !(e.target as Element).closest('.driver-popover, .tour-caption')) end(); };

@@ -6,7 +6,7 @@ Branch `phase-1`. Nothing has been pushed and there's no GitHub repo yet; ask Jo
 John's walkthrough (`docs/mockups/2026-12-11-sequence.html`) is built into the app: `docs/superpowers/plans/2026-12-12-walkthrough-into-app.md`. 122 unit and 94 browser tests pass.
 
 Left, needing John signed in, in his own Chrome (the app's browser pane has no Widevine):
-- **A real check:** sign out and in (to see the welcome and tour), play a song, open a wall cover, rename a creature through search, swap a frame. Browser tests use a fake Spotify.
+- **A real check:** click **Show the welcome**, then **Walk in** for the tour (signing out doesn't reset it, and his browser has likely seen the old welcome). Play a song, open a wall cover, rename a creature through search, swap a frame. Browser tests use a fake Spotify.
 - **The demo discographies** (old plan Task 8): until then the demo's records are empty and its wall albums show "No songs to show."
 
 Choices made while building that John hasn't seen:

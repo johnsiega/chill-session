@@ -60,6 +60,7 @@ test('Escape ends the tour without closing the panel', async ({ page }) => {
   await page.keyboard.press('Escape');
   await expect(card(page)).toHaveCount(0);
   await expect(page.locator('.side')).toBeVisible();
+  await expect(page.locator('.side h2')).toBeFocused(); // not dropped to the top of the page
 });
 
 test('a real click of your own takes over', async ({ page }) => {

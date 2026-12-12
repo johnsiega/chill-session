@@ -47,6 +47,7 @@ pre.title { margin: 0; padding: 4px 12px; background: #000; font: bold clamp(5.5
 .shelf .tags > * { width: 100%; }
 .fan { position: absolute; width: 100px; height: 110px; min-height: 0; padding: 0; background: transparent; border: 0; user-select: none; }
 .fan:not(:disabled):hover { background: transparent; }
+.cover:not(:disabled):hover { background: #000; } /* a white edge would sit against the artwork */
 .mini { image-rendering: pixelated; }
 
 /* the panel: an artist's records, or one album's songs */
@@ -62,7 +63,7 @@ pre.title { margin: 0; padding: 4px 12px; background: #000; font: bold clamp(5.5
 .crate { --peek: clamp(190px, 16vw, 300px); position: relative; min-height: 340px; }
 .spines { list-style: none; margin: 0; padding: 0; }
 .spine { display: flex; align-items: center; width: 100%; min-height: 64px; padding: 0; border: 0; white-space: nowrap; overflow: hidden; text-align: left; font-size: clamp(22px, 1.9vw, 32px); transition: transform 150ms var(--out); user-select: none; }
-.spine .n { overflow: hidden; text-overflow: ellipsis; }
+.spine .n { min-width: 0; white-space: normal; overflow-wrap: anywhere; line-height: 1.2; }
 .spine .fill { flex: 1 1 0; min-width: 0; overflow: hidden; color: #999; }
 .spine .year { color: #999; }
 .spine:focus-visible { outline-offset: -3px; transition: none; color: #ff3b30; }
