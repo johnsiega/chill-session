@@ -89,3 +89,15 @@ test('the demo room never shows the welcome', async ({ page }) => {
   await page.waitForTimeout(500);
   await expect(page.locator('.welcome')).toHaveCount(0);
 });
+
+for (const [width, height] of [[1911, 909], [390, 844]] as const) {
+  test(`the Spotify logo and the buttons are on screen through the welcome at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await open(page);
+    for (let i = 0; i <= ARTISTS.length; i++) {
+      await expect(welcome(page).getByRole('img', { name: 'Spotify', exact: true })).toBeInViewport({ ratio: 1 });
+      await expect(welcome(page).getByRole('button', { name: 'Pause motion' }).or(welcome(page).getByRole('button', { name: 'Play motion' }))).toBeInViewport({ ratio: 1 });
+      if (i < ARTISTS.length) await welcome(page).getByRole('button', { name: 'Next' }).click();
+    }
+  });
+}

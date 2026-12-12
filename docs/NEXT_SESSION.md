@@ -1,25 +1,18 @@
-# Where to pick up (written 2026-12-11)
+# Where to pick up (written 2026-12-12)
 
 Branch `phase-1`. Nothing has been pushed and there's no GitHub repo yet; ask John before creating one.
 
-## Start here (John's nitpicks, second round, 2026-12-11)
-Walkthrough mock: `docs/mockups/2026-12-11-sequence.html`, opened through the dev server (Play, Pause, Back, Next). It replaces `2026-12-11-nitpicks.html` wherever they differ. No app code changed yet; get John's yes first.
+## Start here
+John's walkthrough (`docs/mockups/2026-12-11-sequence.html`) is built into the app: `docs/superpowers/plans/2026-12-12-walkthrough-into-app.md`. 122 unit and 94 browser tests pass.
 
-John decided:
-- Landing: as drafted. Welcome: yes, with "TOP 5" in ASCII, the names under the creatures, and the stepped star-shaped light from his sample.
-- A guided tour: driver.js for highlights, mouse-animations for the click ripple, our own cursor (FakeCursor is archived; mouse-animations cannot move a cursor).
-- Layout stays room left, panel right. Not full-page views.
-- Crate: much bigger text and a much bigger popup record. No covers in the crate.
-- Now playing: bigger, without the creature holding the record.
-- A wall cover opens that artist's panel on that album's songs.
-- Skills: anti-slop and emil-design-eng.
+Left, needing John signed in, in his own Chrome (the app's browser pane has no Widevine):
+- **A real check:** sign out and in (to see the welcome and tour), play a song, open a wall cover, rename a creature through search, swap a frame. Browser tests use a fake Spotify.
+- **The demo discographies** (old plan Task 8): until then the demo's records are empty and its wall albums show "No songs to show."
 
-Rules for the build:
-- driver.js dims everything outside the highlight, so the tour runs with empty wall frames. Never let a highlight, popover or ripple fall on a cover.
-- The guide never starts a song: that would take over the user's playback. The user's own click ends the tour.
-- driver.js and mouse-animations are devDependencies for the mock. Using them in the app makes them its first runtime dependencies.
-- Left for the build: the big record popup covers the end of a few neighbouring spines (the build could keep a column free for it). A real click anywhere ends the guided demo.
-- Welcome (John decided): one artist per screen, then all five together, as mocked.
+Choices made while building that John hasn't seen:
+- The welcome always shows Spotify's top artists (not whoever is in the room), and counts down to TOP 3 with three.
+- While you browse other records, a strip at the bottom keeps the playing song with Pause.
+- The welcome has a Pause motion button. The covers don't animate in (Spotify: never alter artwork).
 
 ## First round (kept for the original wording)
 Mocks: `docs/mockups/2026-12-11-nitpicks.html`, opened through the dev server at http://127.0.0.1:5173/docs/mockups/2026-12-11-nitpicks.html. Get John's yes on them before building.
@@ -56,4 +49,4 @@ Skills John asked to use for the build: https://github.com/miqdadbadjuber/anti-s
 
 Left, both needing John signed in, in his own Chrome (the app's browser pane has no Widevine):
 - **A real check** of the new work: sign out and in (for the welcome), play a song, rename a creature through search, swap a wall frame.
-- **The demo discographies** (old plan Task 8): open `/save-demo` on the dev server, download the file, put it at `src/demo/discography.json`, then replace the empty-crate demo test in `tests/e2e/panel.spec.ts` and add the discography test to `tests/unit/snapshot.test.ts`.
+- How to fill the demo: open `/save-demo` on the dev server, download the file, put it at `src/demo/discography.json`, then replace the empty-crate demo test in `tests/e2e/panel.spec.ts` and add the discography test to `tests/unit/snapshot.test.ts`.

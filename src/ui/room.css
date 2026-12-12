@@ -140,7 +140,7 @@ dialog.card .picks button[aria-pressed="true"] { background: #fff; color: #000; 
 .who { position: relative; }
 .who canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; transition: opacity 400ms var(--out); }
 .who .shadow { position: absolute; inset: 0; }
-.solo .who { width: min(50vh, 78vw); height: min(50vh, 78vw); }
+.solo .who { width: min(42vh, 78vw); height: min(42vh, 78vw); }
 .five .who { width: clamp(96px, 14vw, 240px); height: clamp(96px, 14vw, 240px); }
 .stagebox figcaption { background: #000; border: 2px solid #fff; padding: 4px 14px; font-weight: bold; }
 .solo figcaption { font-size: clamp(24px, 3vw, 44px); transition: opacity 400ms var(--out), transform 400ms var(--out); }
