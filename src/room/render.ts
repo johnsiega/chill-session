@@ -10,11 +10,12 @@ const SOFA: [number, number, number] = [3, 9, 3];
 
 export function paint(ctx: CanvasRenderingContext2D, grid: Grid, sheets: Map<string, HTMLImageElement>, crew: CreatureId[], step: number | null, pointer: Pointer) {
   ctx.textBaseline = 'top';
+  ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
   ctx.fillStyle = '#000';
-  ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+  grid.cells.forEach(({ ch }, n) => { if (ch) ctx.fillRect((n % grid.w) * CELL.w, Math.floor(n / grid.w) * CELL.h, CELL.w, CELL.h); });
   ctx.font = 'bold 14px Consolas, "Cascadia Mono", monospace';
   grid.cells.forEach(({ ch, color }, n) => {
-    if (ch === ' ') return;
+    if (!ch || ch === ' ') return;
     let x = (n % grid.w) * CELL.w, y = Math.floor(n / grid.w) * CELL.h;
     if (pointer) {
       const dx = x - pointer.x, dy = y - pointer.y, d = Math.hypot(dx, dy);

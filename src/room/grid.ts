@@ -1,10 +1,11 @@
 export const CELL = { w: 8, h: 14 } as const;
+/** '' is see-through, ' ' is solid black. */
 export type Cell = { ch: string; color: string };
 export type Grid = { w: number; h: number; cells: Cell[] };
 export type Pt = [number, number, number?];
 export type FaceStyle = { tex?: string; ink?: string; gap?: [number, number]; edge?: string | null };
 
-export const createGrid = (w = 140, h = 70): Grid => ({ w, h, cells: Array.from({ length: w * h }, () => ({ ch: ' ', color: '#fff' })) });
+export const createGrid = (w = 140, h = 70): Grid => ({ w, h, cells: Array.from({ length: w * h }, () => ({ ch: '', color: '#fff' })) });
 
 // One lattice step is 3 columns across per 1 row down, so every edge repeats cleanly.
 export const project = (x: number, y: number, z = 0): [number, number] => [70 + 3 * (x - y), 28 + x + y - z];
@@ -68,4 +69,4 @@ export function ellipse(g: Grid, cx: number, cy: number, r: number, color: strin
   }
 }
 
-export const rowText = (g: Grid, row: number) => g.cells.slice(row * g.w, (row + 1) * g.w).map((c) => c.ch).join('');
+export const rowText = (g: Grid, row: number) => g.cells.slice(row * g.w, (row + 1) * g.w).map((c) => c.ch || ' ').join('');

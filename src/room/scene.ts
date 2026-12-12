@@ -1,7 +1,7 @@
 import { createGrid, project, put, text, line, face, box, ellipse, type Grid } from './grid';
 import { TITLE } from './title';
 
-export type SceneInput = { names: string[]; fans: string[]; track: string | null; covers: number; step: number };
+export type SceneInput = { fans: string[]; track: string | null; covers: number; step: number };
 export const FAN_SPOTS: [number, number][] = [[10, 19], [16, 19], [20, 14], [20, 8], [7, 3]];
 const COVER_X = [3, 8.5, 14];
 
@@ -10,7 +10,7 @@ export function coverAt(i: 0 | 1 | 2): [number, number] {
   return [Math.round(c) - 6, Math.round(r) - 3];
 }
 
-/** One row of the name wallpaper, from any column, including negative ones left of the room. */
+/** One row of the name wallpaper, starting at any column. */
 export function wallpaperRow(names: string[], r: number, from: number, count: number): string {
   const unit = names.join('  ♪  ') + '  ♫  ', L = unit.length, start = ((r * 7) % 30) + from;
   let s = '';
@@ -18,14 +18,11 @@ export function wallpaperRow(names: string[], r: number, from: number, count: nu
   return s;
 }
 
-export function buildScene({ names, fans, track, covers, step }: SceneInput): Grid {
+export function buildScene({ fans, track, covers, step }: SceneInput): Grid {
   const g = createGrid();
   const beat = step >> 2;
 
-  if (names.length) {
-    for (let r = 11; r < g.h; r += 3) text(g, 0, r, wallpaperRow(names, r, 0, g.w), '#3a3a3a');
-  }
-  TITLE.forEach((t, i) => text(g, (g.w - t.length) >> 1, i + 1, t));
+  TITLE.forEach((t, i) => text(g, (g.w - t.length) >> 1, i + 1, t, '#fff', true));
 
   // walls and floor
   face(g, [[0, 0], [0, 20], [0, 20, 18], [0, 0, 18]], { tex: '.', gap: [6, 2], ink: '#555', edge: '#5a5a5a' });

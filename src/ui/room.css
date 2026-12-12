@@ -1,24 +1,36 @@
 /* src/ui/room.css */
 /* A scrollbar that comes and goes would change the width the room scales to, and loop. */
 html { overflow-y: scroll; }
-body { margin: 0; background: #000; color: #fff; font: 15px/1.5 Consolas, "Cascadia Mono", monospace; }
-.landing, .fit, .logo { margin: 0 auto; text-align: center; }
-.landing { padding: 4rem 1rem; display: grid; gap: 1rem; justify-items: center; }
-.landing a, button { font: inherit; padding: 0.5rem 1rem; color: #fff; background: #000; border: 2px solid #fff; cursor: pointer; text-decoration: none; }
+:root { --out: cubic-bezier(0.23, 1, 0.32, 1); --drawer: cubic-bezier(0.32, 0.72, 0, 1); }
+body { margin: 0; background: #000; color: #fff; font: 18px/1.5 Consolas, "Cascadia Mono", monospace; }
+a { color: #fff; }
+#wall { position: fixed; inset: 0; z-index: -1; overflow: hidden; margin: 0; color: #333; white-space: pre; font: bold 14px/42px Consolas, "Cascadia Mono", monospace; user-select: none; }
+button, .button { box-sizing: border-box; display: inline-block; font: inherit; min-height: 48px; padding: 0.45rem 1.1rem; color: #fff; background: #000; border: 2px solid #fff; cursor: pointer; text-decoration: none; transition: transform 160ms var(--out); }
+button:active, .button:active { transform: scale(0.97); }
 button:disabled { color: #aaa; border-color: #666; cursor: default; }
+.primary { background: #fff; color: #000; font-weight: bold; }
+@media (hover: hover) and (pointer: fine) { button:not(:disabled):hover, .button:hover { background: #fff; color: #000; } .primary:hover { background: #000; color: #fff; } }
+.row { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; align-items: center; }
+.say { margin: 0; padding: 4px 16px; background: #000; color: #ffd25a; font-size: clamp(20px, 2vw, 34px); font-weight: bold; text-align: center; }
+pre.title { margin: 0; padding: 4px 12px; background: #000; font: bold clamp(5.5px, 0.72vw, 14px)/1.1 Consolas, "Cascadia Mono", monospace; }
+.logo { display: block; padding: 8px 12px; background: #000; }
+.landing { min-height: 100vh; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 3vw; padding: 16px; }
+.pitch { display: flex; flex-direction: column; align-items: center; gap: 24px; max-width: 100%; }
+.pitch .alert { margin: 0; padding: 4px 16px; background: #000; color: #ff3b30; }
+.preview { width: min(100%, 52vw, 108vh); min-width: min(100%, 340px); overflow: hidden; }
+.preview canvas { display: block; width: 100%; margin-top: -8.75%; } /* the room's own title is already typed on the left */
+.fit { margin: 0 auto; }
 :focus-visible { outline: 3px dashed #fff; outline-offset: 3px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .stage { position: relative; width: 1120px; height: 980px; transform-origin: top left; }
 .cover { position: absolute; width: 104px; height: 98px; display: grid; place-items: center; }
 .cover img { width: 98px; height: 98px; border-radius: calc(4px / var(--s, 1)); }
 @media (min-width: 1024px) { .cover img { border-radius: calc(8px / var(--s, 1)); } }
-.logo { padding: 1rem 0 0; }
-.fan { position: absolute; width: 100px; height: 110px; padding: 0; background: transparent; border: 0; cursor: pointer; }
+.fan { position: absolute; width: 100px; height: 110px; min-height: 0; padding: 0; background: transparent; border: 0; cursor: pointer; }
 [hidden] { display: none !important; }
 .bar { display: flex; gap: 0.5rem; justify-content: flex-end; padding: 0.5rem 0.75rem; }
 .bar button { padding: 0.2rem 0.75ch; font-size: 13px; }
-.scene { position: relative; background-repeat: no-repeat; background-position: 0 0; }
-.landing [role="alert"] { color: #ff3b30; margin: 0; }
+.scene { position: relative; }
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0fr); transition: grid-template-columns 0.3s ease; }
 .layout > * { min-width: 0; }
 .side { display: grid; gap: 0.75rem; padding: 0.75rem; box-sizing: border-box; align-content: start; }

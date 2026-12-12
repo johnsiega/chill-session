@@ -25,12 +25,3 @@ test('after the slide the room fits its column, centred in it', async ({ page })
     return room.width <= col.width + 1 && Math.abs(room.x - col.x - (col.x + col.width - room.x - room.width)) < 2;
   }).toBe(true);
 });
-
-test('the name wallpaper fills the room column beside the room', async ({ page }) => {
-  await page.setViewportSize({ width: 1600, height: 900 });
-  await stubSpotify(page);
-  await page.goto('/?room=me');
-  await expect.poll(() => page.locator('.scene').evaluate((e) => getComputedStyle(e).backgroundImage)).toMatch(/^url\("data:image\/png/);
-  const scene = (await page.locator('.scene').boundingBox())!, col = (await page.locator('.room-col').boundingBox())!;
-  expect(Math.abs(scene.width - col.width)).toBeLessThan(1);
-});

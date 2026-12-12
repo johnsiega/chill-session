@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { buildScene, coverAt, wallpaperRow } from '../../src/room/scene';
 import { rowText } from '../../src/room/grid';
 
-const base = { names: ['Kendrick Lamar', 'Frank Ocean'], fans: ['Kendrick Lamar', 'Frank Ocean'], track: 'Nights', covers: 3, step: 0 };
+const base = { fans: ['Kendrick Lamar', 'Frank Ocean'], track: 'Nights', covers: 3, step: 0 };
 const all = (g: ReturnType<typeof buildScene>) => Array.from({ length: g.h }, (_, r) => rowText(g, r)).join('\n');
 
 describe('buildScene', () => {
@@ -33,6 +33,11 @@ describe('buildScene', () => {
     expect(all(buildScene({ ...base, track: "Sing About Me, I'm Dying Of Thirst" }))).toContain("Sing About Me, I'm Dy…");
     expect(all(buildScene({ ...base, track: null }))).toContain('nothing playing');
   });
+  it('leaves the cells outside the room empty, so the page behind shows through', () => {
+    const g = buildScene(base);
+    expect(g.cells[40 * g.w].ch).toBe('');
+    expect(g.cells[40 * g.w + 70].ch).not.toBe('');
+  });
   it('is identical for the same step and different on the next', () => {
     expect(all(buildScene(base))).toBe(all(buildScene(base)));
     expect(all(buildScene({ ...base, step: 4 }))).not.toBe(all(buildScene(base)));
@@ -41,7 +46,7 @@ describe('buildScene', () => {
 
 describe('wallpaperRow', () => {
   const names = ['Kendrick Lamar', 'Hev Abi'];
-  it('matches the room’s own wallpaper from column 0', () => {
+  it('repeats the names, shifted on each row', () => {
     const old = (names.join('  ♪  ') + '  ♫  ').repeat(20);
     expect(wallpaperRow(names, 14, 0, 140)).toBe(old.slice((14 * 7) % 30, ((14 * 7) % 30) + 140));
   });

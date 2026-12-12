@@ -4,9 +4,10 @@ import type { Source } from './source';
 import { mountPanel } from './panel';
 import { mountShowcase, REFUSED } from './showcase';
 import { draggable, type Drop } from './drag';
+import { setWallpaper } from './wallpaper';
 import logoUrl from '../assets/spotify/logo-white.svg';
 import { CELL, project } from '../room/grid';
-import { buildScene, coverAt, wallpaperRow, FAN_SPOTS } from '../room/scene';
+import { buildScene, coverAt, FAN_SPOTS } from '../room/scene';
 import { loadSheets } from '../room/skeleton';
 import type { CreatureId } from '../room/creatures';
 import { bpmFor, stepMs } from '../room/tempo';
@@ -16,7 +17,6 @@ import { addToRoom, defaults, loadArrangement, saveArrangement, toRoster, type A
 export type Rug = { trackName: string; isPlaying: boolean } | null;
 export type Member = { artist: ArtistRef; creature: CreatureId };
 export type RoomOptions = { key: string; topArtists: ArtistRef[]; topAlbums: AlbumRef[] };
-const FONT = 'bold 14px Consolas, "Cascadia Mono", monospace';
 
 export async function mountRoom(el: HTMLElement, model: RoomModel, source: Source, opts: RoomOptions) {
   el.innerHTML = `<h1 class="sr-only">${model.owner.isDemo ? "John's room" : 'Your room'}</h1>
@@ -25,7 +25,7 @@ export async function mountRoom(el: HTMLElement, model: RoomModel, source: Sourc
     <p class="hint-empty" hidden>Add a creature from the roster to start.</p>
     <div class="scene" data-drop="room"><div class="fit"><div class="stage"><canvas class="room" width="1120" height="980" role="img"></canvas></div></div></div>
     <p class="sr-only" id="now" aria-live="polite"></p>
-    <p class="logo"><img src="${logoUrl}" alt="Spotify" width="100"></p>
+    <img class="logo" src="${logoUrl}" alt="Spotify" width="128">
     </div></div>`;
   const $ = <T extends HTMLElement = HTMLElement>(s: string) => el.querySelector<T>(s)!;
   const layout = $('.layout'), col = $('.room-col'), bar = $('.bar'), hint = $('.hint-empty'), scene = $('.scene'), fit = $('.fit'), stage = $('.stage'), now = $('#now');
@@ -35,31 +35,15 @@ export async function mountRoom(el: HTMLElement, model: RoomModel, source: Sourc
   let arr: Arrangement = loadArrangement(localStorage, opts.key, defaults(opts.topArtists, opts.topAlbums));
   let crew: Member[] = [];
   let shown: number | null = null; // the welcome reveals the crew one at a time
-  let scale = 1;
-  let wallTimer = 0;
-  const names = () => crew.map((m) => m.artist.name);
 
-  /** The name wallpaper, continued past the room's edges so the column has no black bars. */
-  const wallpaper = () => {
-    const s = scale;
-    if (!crew.length) { scene.style.backgroundImage = 'none'; return; }
-    const w = Math.ceil(col.clientWidth / s), left = (col.clientWidth / s - 1120) / 2, k = Math.ceil(left / CELL.w);
-    const c = Object.assign(document.createElement('canvas'), { width: w, height: 980 });
-    const g = c.getContext('2d')!;
-    g.font = FONT; g.textBaseline = 'top'; g.fillStyle = '#3a3a3a';
-    for (let r = 11; r < 70; r += 3) [...wallpaperRow(names(), r, -k, Math.ceil(w / CELL.w) + 2)].forEach((ch, j) => g.fillText(ch, left + (j - k) * CELL.w, r * CELL.h));
-    Object.assign(scene.style, { backgroundImage: `url(${c.toDataURL()})`, backgroundSize: `${w * s}px ${980 * s}px` });
-  };
   const refit = () => {
-    scale = Math.min(1, col.clientWidth / 1120);
+    const scale = Math.min(1, col.clientWidth / 1120, Math.max(innerHeight, 600) / 1120); // the whole room fits on screen
     stage.style.transform = `scale(${scale})`;
     stage.style.setProperty('--s', String(scale)); // lets the cover corners stay 4/8 px on screen
     Object.assign(fit.style, { width: `${1120 * scale}px`, height: `${980 * scale}px`, overflow: 'hidden' });
-    scene.style.height = `${980 * scale}px`;
-    clearTimeout(wallTimer);
-    wallTimer = window.setTimeout(wallpaper, 100); // not every frame of the slide
   };
   new ResizeObserver(refit).observe(col);
+  window.addEventListener('resize', refit);
   layout.addEventListener('transitionend', refit); // the observer can miss the last step of the slide
 
   const panel = mountPanel(layout, source, sheets);
@@ -78,7 +62,7 @@ export async function mountRoom(el: HTMLElement, model: RoomModel, source: Sourc
   let timer = 0;
   const moving = () => bpmFor(rug) > 0 && !userPaused;
   const visible = () => (shown === null ? crew : crew.slice(0, shown));
-  const draw = () => paint(ctx, buildScene({ names: names(), fans: visible().map((m) => m.artist.name), track: rug?.trackName ?? null, covers: arr.wall.length, step }), sheets, visible().map((m) => m.creature), moving() ? step : null, pointer);
+  const draw = () => paint(ctx, buildScene({ fans: visible().map((m) => m.artist.name), track: rug?.trackName ?? null, covers: arr.wall.length, step }), sheets, visible().map((m) => m.creature), moving() ? step : null, pointer);
 
   function placeWall() {
     stage.querySelectorAll('.cover, .frame-hit').forEach((n) => n.remove());
@@ -116,7 +100,7 @@ export async function mountRoom(el: HTMLElement, model: RoomModel, source: Sourc
       : 'A room drawn in text. You are a dancing skeleton, alone for now.');
     placeWall();
     placeFans();
-    wallpaper();
+    setWallpaper(crew.map((m) => m.artist.name));
     draw();
     showcase.render();
   }
